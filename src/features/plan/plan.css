@@ -1,0 +1,180 @@
+.plan-section {
+  margin-top: var(--space-6);
+}
+.plan-section-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+.plan-section-head h2 {
+  font-size: var(--text-lg);
+}
+.plan-section-meter {
+  flex: none;
+  width: 180px;
+  margin-left: auto;
+}
+.plan-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.plan-step {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+}
+.plan-step.now {
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+.plan-step-main {
+  display: flex;
+  flex: 1;
+  align-items: flex-start;
+  gap: var(--space-3);
+  min-width: 0;
+  cursor: pointer;
+}
+.plan-step-main input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.plan-step-n {
+  flex: none;
+  min-width: 1.6em;
+  padding-top: 2px;
+  color: var(--text-3);
+  text-align: right;
+}
+.plan-step-title {
+  display: block;
+  font-weight: 500;
+  transition: color var(--dur-fast) var(--ease-out);
+}
+.plan-step-meta {
+  display: block;
+  margin-top: 2px;
+}
+.plan-step.done .plan-step-title {
+  color: var(--text-3);
+  text-decoration: line-through;
+  text-decoration-color: var(--border-strong);
+}
+.plan-upload-panel {
+  margin-top: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+}
+@media (max-width: 720px) {
+  .plan-section-meter {
+    width: 110px;
+  }
+}
+
+/* Track as a path (research 2026-12-07, R4): the node is the checkbox; one bright node is the step on Today. */
+.path {
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  list-style: none;
+}
+.path-step {
+  position: relative;
+  display: flex;
+  gap: var(--space-3);
+  padding: 8px 0;
+}
+.path-step::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 16px;
+  width: 2px;
+  background: var(--border);
+}
+.path-step:first-child::before {
+  top: 50%;
+}
+.path-step:last-child::before {
+  bottom: 50%;
+}
+.path-step.is-done::before {
+  background: color-mix(in srgb, var(--cat) 55%, var(--border));
+}
+.path-node {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+.path-node:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.path-ring {
+  position: absolute;
+  inset: 0;
+}
+.path-dot {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--border-strong);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text-3);
+  font-size: var(--text-xs);
+  transition: transform var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out);
+}
+.path-node:hover .path-dot {
+  transform: scale(1.1);
+}
+.is-done .path-dot {
+  border-color: var(--cat);
+  background: var(--cat);
+  color: #fff;
+}
+.is-now .path-dot {
+  width: 22px;
+  height: 22px;
+  border-color: var(--cat);
+  background: var(--cat);
+  color: #fff;
+  font-weight: 700;
+}
+.path-body {
+  flex: 1;
+  min-width: 0;
+  padding-top: 6px;
+}
+.path-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+.is-now .plan-step-title {
+  font-weight: 650;
+}
+.is-done .plan-step-title {
+  color: var(--text-3);
+  text-decoration: line-through;
+  text-decoration-color: var(--border-strong);
+}
+.plan-section-meter .progress > span {
+  background: var(--cat, var(--accent));
+}

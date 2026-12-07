@@ -1,0 +1,77 @@
+.phase {
+  margin-top: var(--space-8);
+}
+.phase-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.phase-head h2 {
+  font-size: var(--text-xl);
+}
+.phase-head .xs {
+  margin-left: auto;
+}
+.phase-sum {
+  margin: 2px 0 var(--space-3);
+}
+.phase-head + .panel {
+  margin-top: var(--space-3);
+}
+
+.ms {
+  padding: var(--space-3) 0 var(--space-2);
+}
+.ms-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 0 var(--space-4);
+}
+.ms-toggle {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: 4px 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+}
+.ms-toggle:hover .ms-title {
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+}
+.ms-title {
+  font-weight: 600;
+}
+.ms-meter {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-3);
+  width: 190px;
+}
+.ms-meter .progress {
+  flex: 1;
+}
+.ms-sub {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px var(--space-3);
+  padding: 0 var(--space-4) 0 calc(var(--space-4) + 16px + var(--space-2));
+}
+.ms-items {
+  margin: var(--space-2) 0 0;
+  padding: 0 var(--space-2);
+  list-style: none;
+}
+.ms-items .item-row {
+  border-radius: var(--radius-sm);
+}
+.ms-empty {
+  padding: var(--space-2) var(--space-4);
+}

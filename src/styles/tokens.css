@@ -1,0 +1,173 @@
+/* Momentum design tokens.
+   Direction (docs/design-research.md): neutral low-chroma chrome, one accent, system fonts for a
+   native feel on macOS (SF) and Windows (Segoe), colour never the only signal, no gamified hues. */
+:root {
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
+
+  --text-xs: 13px;
+  --text-sm: 14px;
+  --text-md: 16px;
+  --text-lg: 18px;
+  --text-xl: 22px;
+  --text-2xl: 30px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+
+  --radius-sm: 7px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+
+  --control-h-sm: 30px;
+  --control-h-md: 36px;
+  --control-h-lg: 42px;
+  --control-h-input: 38px;
+  --sidebar-w: 248px;
+  --aside-w: 300px;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 120ms;
+  --dur: 180ms;
+  --dur-enter: 200ms;
+  --dur-exit: 120ms;
+  --dur-press: 80ms;
+
+  /* light */
+  --bg: #f7f7f5;
+  --sidebar: #f0f0ed;
+  --surface: #ffffff;
+  --surface-2: #f3f3f0;
+  --surface-hover: #ebebe7;
+  --surface-press: #e0e0db;
+  --border: #e3e3de;
+  --border-strong: #cfcfc8;
+  --text: #1b1e21;
+  --text-2: #535a62;
+  --text-3: #656b72; /* 4.5:1+ on bg, sidebar, surface and hover (audit 2026-12-07) */
+  --accent: #2c6b6f;
+  --accent-hover: #245a5d;
+  --accent-soft: #e3eeee;
+  --accent-text: #ffffff;
+  --success: #357a4c;
+  --success-soft: #e4f0e7;
+  --warn: #93600f;
+  --warn-soft: #f5ecdc;
+  --danger: #ab3e36;
+  --danger-soft: #f7e5e2;
+  --gold: #a87b2c;
+  --focus-color: #2c6b6f;
+  --focus-ring: 0 0 0 3px rgba(44, 107, 111, 0.3);
+  --shadow-sm: 0 1px 2px rgba(20, 24, 28, 0.06);
+  --shadow-md: 0 10px 30px rgba(20, 24, 28, 0.12), 0 1px 3px rgba(20, 24, 28, 0.08);
+  --overlay: rgba(25, 28, 32, 0.3);
+
+  /* evidence ladder 0..5: one hue, rising lightness contrast; always paired with a label */
+  --lvl-0: #e1e1dc;
+  --lvl-1: #cddcdc;
+  --lvl-2: #a6c5c6;
+  --lvl-3: #76a6a8;
+  --lvl-4: #3f8285;
+  --lvl-5: #1e5a5d;
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --bg: #141516;
+  --sidebar: #18191b;
+  --surface: #1c1e20;
+  --surface-2: #222527;
+  --surface-hover: #2a2d30;
+  --surface-press: #34383b;
+  --border: #2c3033;
+  --border-strong: #3a3f43;
+  --text: #ecedee;
+  --text-2: #a7adb2;
+  --text-3: #8e949a;
+  --accent: #6fb1b3;
+  --accent-hover: #88c3c4;
+  --accent-soft: #1d3233;
+  --accent-text: #0f1c1d;
+  --success: #74b98b;
+  --success-soft: #1b2d21;
+  --warn: #d6a45a;
+  --warn-soft: #32291b;
+  --danger: #e2867c;
+  --danger-soft: #3a2321;
+  --gold: #d6af6a;
+  --focus-color: #6fb1b3;
+  --focus-ring: 0 0 0 3px rgba(111, 177, 179, 0.38);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 12px 34px rgba(0, 0, 0, 0.5), 0 1px 3px rgba(0, 0, 0, 0.4);
+  --overlay: rgba(0, 0, 0, 0.5);
+  --lvl-0: #2b2f31;
+  --lvl-1: #2c4142;
+  --lvl-2: #345759;
+  --lvl-3: #417274;
+  --lvl-4: #5b9b9d;
+  --lvl-5: #8fc7c8;
+  color-scheme: dark;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0ms;
+    --dur: 0ms;
+    --dur-enter: 0ms;
+    --dur-exit: 0ms;
+    --dur-press: 0ms;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Fluid sizing (owner request 2026-12-07): text, spacing, controls and columns follow the window width,
+   1.0x at 1280px, never below 0.95x and capped at 1.18x (about 2240px), so nothing feels tiny on a large
+   display or oversized in a small window. The base values above are the 1280px sizes. */
+:root {
+  --text-xs: calc(clamp(12.35px, calc(9.88px + 0.2437vw), 15.34px) + var(--text-bump, 0px));
+  --text-sm: calc(clamp(13.30px, calc(10.64px + 0.2625vw), 16.52px) + var(--text-bump, 0px));
+  --text-md: calc(clamp(15.20px, calc(12.16px + 0.3000vw), 18.88px) + var(--text-bump, 0px));
+  --text-lg: calc(clamp(17.10px, calc(13.68px + 0.3375vw), 21.24px) + var(--text-bump, 0px));
+  --text-xl: calc(clamp(20.90px, calc(16.72px + 0.4125vw), 25.96px) + var(--text-bump, 0px));
+  --text-2xl: calc(clamp(28.50px, calc(22.80px + 0.5625vw), 35.40px) + var(--text-bump, 0px));
+  --space-2: clamp(7.60px, calc(6.08px + 0.1500vw), 9.44px);
+  --space-3: clamp(11.40px, calc(9.12px + 0.2250vw), 14.16px);
+  --space-4: clamp(15.20px, calc(12.16px + 0.3000vw), 18.88px);
+  --space-5: clamp(19.00px, calc(15.20px + 0.3750vw), 23.60px);
+  --space-6: clamp(22.80px, calc(18.24px + 0.4500vw), 28.32px);
+  --space-8: clamp(30.40px, calc(24.32px + 0.6000vw), 37.76px);
+  --space-10: clamp(38.00px, calc(30.40px + 0.7500vw), 47.20px);
+  --control-h-sm: calc(clamp(28.50px, calc(22.80px + 0.5625vw), 35.40px) + var(--text-bump, 0px) * 1.5);
+  --control-h-md: calc(clamp(34.20px, calc(27.36px + 0.6750vw), 42.48px) + var(--text-bump, 0px) * 1.5);
+  --control-h-lg: calc(clamp(39.90px, calc(31.92px + 0.7875vw), 49.56px) + var(--text-bump, 0px) * 1.5);
+  --control-h-input: calc(clamp(36.10px, calc(28.88px + 0.7125vw), 44.84px) + var(--text-bump, 0px) * 1.5);
+  --sidebar-w: clamp(235.60px, calc(188.48px + 4.6500vw), 292.64px);
+  --aside-w: clamp(285.00px, calc(228.00px + 5.6250vw), 354.00px);
+  --page-max: clamp(980px, calc(640px + 37.5vw), 1480px);
+}
+/* Font choice (Settings > Appearance). Rounded and Serif use the system's own faces; Windows falls back to Segoe. */
+:root[data-font="rounded"] {
+  --font-sans: ui-rounded, "SF Pro Rounded", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-display: ui-rounded, "SF Pro Rounded", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+}
+:root[data-font="serif"] {
+  --font-sans: ui-serif, "New York", "Iowan Old Style", Georgia, "Times New Roman", serif;
+  --font-display: ui-serif, "New York", "Iowan Old Style", Georgia, "Times New Roman", serif;
+}
+html {
+  /* rem-based sizes (stat numbers, level badges) scale with the text too. */
+  font-size: var(--text-md);
+}
