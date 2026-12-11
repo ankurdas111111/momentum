@@ -4,7 +4,8 @@ import type { DayStat, StreakInfo } from "../../lib/types";
 
 const BADGES = [3, 7, 14, 30, 60, 100];
 
-export function StreakPanel({ streak, week, minimum }: { streak: StreakInfo; week: DayStat[]; minimum: number }) {
+export function StreakPanel({ streak, week, minimum, compact }: { streak: StreakInfo; week: DayStat[]; minimum: number; compact?: boolean }) {
+  if (compact) return <CompactStreak streak={streak} week={week} minimum={minimum} />;
   return (
     <div>
       <div className="spread">
@@ -58,6 +59,37 @@ export function StreakPanel({ streak, week, minimum }: { streak: StreakInfo; wee
       </div>
       <div className="xs faint" style={{ marginTop: 8 }}>
         A day counts at {minimum} minutes. One missed day a week is forgiven.
+      </div>
+    </div>
+  );
+}
+
+/** Today's version: the streak and this week's days, one line of text. Badges and records stay on Progress. */
+function CompactStreak({ streak, week, minimum }: { streak: StreakInfo; week: DayStat[]; minimum: number }) {
+  return (
+    <div className="streak-compact" title={`A day counts at ${minimum} minutes. One missed day a week is forgiven; rest days never break it.`}>
+      <div className="row streak-compact-head">
+        <Icon name="flame" size={16} label="Streak" />
+        <span className="small">
+          <strong className="num">{plural(streak.current, "day")}</strong> in a row
+        </span>
+        <span className="xs muted grow" style={{ textAlign: "right" }}>
+          {streak.todayCounted ? "Today counts." : `${minimum} min keeps it going.`}
+        </span>
+      </div>
+      <div className="week-dots" aria-label="This week">
+        {week.map((d) => {
+          const cls = d.isFuture ? "future" : d.metMinimum ? "met" : d.minutes > 0 ? "some" : "";
+          const desc = d.isFuture ? "upcoming" : d.metMinimum ? `${d.minutes} min, counted` : `${d.minutes} min`;
+          return (
+            <div key={d.date} className={`week-dot ${cls} ${d.isToday ? "today" : ""}`} title={`${d.date}: ${desc}`}>
+              <span aria-hidden>{weekdayShort(d.date)}</span>
+              <span className="sr-only">
+                {d.date} {desc}
+              </span>
+            </div>
+          );
+        })}
       </div>
     </div>
   );

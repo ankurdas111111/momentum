@@ -117,6 +117,7 @@ pub fn compute(conn: &Connection, today: NaiveDate, from: NaiveDate) -> AppResul
     }
 
     let spent = progress::spent_by_step(conn)?;
+    let progressed = progress::progress_by_step(conn)?;
     let range_days = (today - from).num_days() as i32 + 1;
     let mut out = Vec::new();
     for track in plan_steps::TRACKS {
@@ -125,7 +126,7 @@ pub fn compute(conn: &Connection, today: NaiveDate, from: NaiveDate) -> AppResul
             continue;
         }
         let a = acc.remove(*track).unwrap_or_default();
-        out.push(judge(conn, track, &mine, &a, &spent, today, &from_s, range_days)?);
+        out.push(judge(conn, track, &mine, &a, &spent, &progressed, today, &from_s, range_days)?);
     }
     let track_days = by_day.into_iter().map(|((date, track), minutes)| TrackDayMinutes { date, track, minutes }).collect();
     Ok((out, track_days))
@@ -138,6 +139,7 @@ fn judge(
     steps: &[&PlanStep],
     a: &Acc,
     spent: &HashMap<String, i32>,
+    progressed: &HashMap<String, i32>,
     today: NaiveDate,
     from_s: &str,
     range_days: i32,
@@ -160,7 +162,8 @@ fn judge(
     let ratio = (measured > 0 && est_sum > 0).then(|| spent_sum as f64 / est_sum as f64);
 
     let current = plan_steps::current(conn, track)?.map(|(s, _, _)| s);
-    let current_spent = current.as_ref().and_then(|s| spent.get(&s.id).copied()).unwrap_or(0);
+    // The current step's progress includes extra time carried over from the step before it.
+    let current_spent = current.as_ref().and_then(|s| progressed.get(&s.id).copied()).unwrap_or(0);
     let current_estimate = current.as_ref().and_then(|s| s.minutes);
     let days_since = a.last.as_deref().and_then(parse_date).map(|d| (today - d).num_days() as i32);
     let finished = done.len() == steps.len();
@@ -290,15 +293,19 @@ mod tests {
     #[test]
     fn fast_finished_steps_are_strong_and_a_skipped_track_is_weak() {
         let db = Db::open_in_memory().unwrap();
+        crate::services::planner::use_classic_blocks(&db);
+        // Sat and Sun below: no weekly day off, so Sunday is a study day.
+        db.tx(|tx| crate::db::kv_set(tx, crate::db::KvTable::Preferences, "offDay", "\"\"")).unwrap();
         let today = parse_date("2026-12-07").unwrap();
         let (d1, d2) = (crate::util::add_days(today, -2), crate::util::add_days(today, -1));
         db.tx(|tx| plan_steps::import(tx, CSV, d1).map(|_| ())).unwrap();
         db.tx(|tx| planner::ensure_today(tx, d1).map(|_| ())).unwrap();
         // Two DSA steps finished on day 1 in 40 minutes each (estimate 60).
-        for _ in 0..2 {
+        // One DSA session a day: the first step adds the next one to today.
+        for outcome in [TopicOutcome::MoveOnAddNext, TopicOutcome::MoveOn] {
             let t = db.read(|c| tasks::for_date(c, d1)).unwrap().into_iter()
                 .find(|t| t.category == TaskCategory::Dsa && t.status == TaskStatus::Todo).unwrap();
-            let input = CompleteTaskInput { task_id: t.id, evidence: "Solved the set".into(), manual_minutes: 40, topic_outcome: Some(TopicOutcome::MoveOn), dsa_position: None, start_next: None };
+            let input = CompleteTaskInput { task_id: t.id, evidence: "Solved the set".into(), manual_minutes: 40, topic_outcome: Some(outcome), dsa_position: None, start_next: None };
             db.tx(|tx| tasks::complete(tx, "dev", &input, d1, chrono::Utc::now()).map(|_| ())).unwrap();
         }
         db.tx(|tx| planner::ensure_today(tx, d2).map(|_| ())).unwrap();

@@ -2,7 +2,7 @@ use tauri::{AppHandle, State};
 
 use crate::error::{AppError, AppResult};
 use crate::models::*;
-use crate::services::{achievements, analytics, review};
+use crate::services::{achievements, analytics, readiness, review};
 use crate::state::{mutate, AppState};
 use crate::util::{parse_date, today};
 
@@ -28,4 +28,14 @@ pub async fn save_week_notes(app: AppHandle, notes: WeekNotes) -> AppResult<()> 
 #[tauri::command]
 pub async fn list_achievements(state: State<'_, AppState>) -> AppResult<Vec<Achievement>> {
     state.db.read(|c| achievements::list(c, 50))
+}
+
+#[tauri::command]
+pub async fn get_readiness(state: State<'_, AppState>) -> AppResult<ReadinessView> {
+    state.db.read(|c| readiness::view(c, today()))
+}
+
+#[tauri::command]
+pub async fn rate_readiness(app: AppHandle, key: String, score: i32) -> AppResult<()> {
+    mutate(&app, |tx| readiness::rate(tx, &key, score, today()))
 }

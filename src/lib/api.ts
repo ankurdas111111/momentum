@@ -97,6 +97,9 @@ export const api = {
   getAnalytics: (rangeDays: number) => call<T.Analytics>("get_analytics", { rangeDays }),
   getWeekReview: (date?: string) => call<T.WeekReview>("get_week_review", { date: date ?? null }),
   saveWeekNotes: (notes: T.WeekNotes) => call<void>("save_week_notes", { notes }),
+  getReadiness: () => call<T.ReadinessView>("get_readiness"),
+  startTrack: (track: string) => call<void>("start_track", { track }),
+  rateReadiness: (key: string, score: number) => call<void>("rate_readiness", { key, score }),
   listAchievements: () => call<T.Achievement[]>("list_achievements"),
 
   // settings

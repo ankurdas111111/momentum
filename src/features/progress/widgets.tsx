@@ -31,8 +31,8 @@ export function paceSentence(p: ProgressView): string {
     default:
       if (p.daysLeft === 0) return `The target date has passed with ${hours(p.remainingMinutes)} left. Pick a new date.`;
       return p.projectedFinish
-        ? `Behind: at your 7-day pace you finish on ${shortDate(p.projectedFinish)}. Add ${minutes(Math.max(5, p.requiredPerDay - p.avgLast7))} a day to finish by ${target}.`
-        : `Behind. Study ${minutes(p.requiredPerDay)} a day to finish by ${target}.`;
+        ? `At your 7-day pace you finish on ${shortDate(p.projectedFinish)}. Bonus rounds on fresh days bring it closer to ${target}, or move the date.`
+        : `Steady days get you there; to make ${target}, add Bonus rounds on fresh days or move the date.`;
   }
 }
 
@@ -58,45 +58,6 @@ export function XpBar({ level, compact }: { level: LevelInfo; compact?: boolean 
         </div>
       )}
     </div>
-  );
-}
-
-/** Sidebar level chip, always visible; opens the Progress page. Glows with a "+N XP" when XP is earned. */
-export function LevelChip() {
-  const { data } = useQuery(() => api.getProgress());
-  const { go } = useApp();
-  const prev = useRef<number | null>(null);
-  const [gain, setGain] = useState<{ n: number; key: number } | null>(null);
-  const xp = data?.level.xp;
-  useEffect(() => {
-    if (xp === undefined) return;
-    if (prev.current !== null && xp > prev.current) setGain({ n: xp - prev.current, key: Date.now() });
-    prev.current = xp;
-  }, [xp]);
-  useEffect(() => {
-    if (!gain) return;
-    const t = setTimeout(() => setGain(null), 1400);
-    return () => clearTimeout(t);
-  }, [gain]);
-  if (!data) return null;
-  const l = data.level;
-  return (
-    <button className={`level-chip ${gain ? "gained" : ""}`} onClick={() => go("progress")} title={`${l.xp} XP. Open Progress`}>
-      <span className="level-num num" aria-hidden>
-        {l.level}
-      </span>
-      <span className="level-text">
-        <span className="small" style={{ fontWeight: 600 }}>
-          Level {l.level} · {l.title}
-        </span>
-        <XpBar level={l} compact />
-      </span>
-      {gain && (
-        <span key={gain.key} className="xp-float num" aria-live="polite">
-          +{gain.n} XP
-        </span>
-      )}
-    </button>
   );
 }
 
@@ -165,25 +126,19 @@ export function QuoteLine({ date }: { date: string }) {
   );
 }
 
-/** Today's countdown: days left, hours left and the pace needed. Opens Progress. */
+/** Today's finish line: days to the target and where the current pace lands. No status badge or hours-left
+ *  total on Today (owner feedback 2026-12-11: each meter is a small judgement); both stay on Progress. */
 export function CountdownCard() {
   const { data: p } = useQuery(() => api.getProgress());
   const { go } = useApp();
   if (!p) return null;
   return (
-    <button className={`countdown status-${p.status}`} onClick={() => go("progress")}>
-      <div className="row" style={{ justifyContent: "space-between" }}>
-        <span className="eyebrow-plain">Countdown to {shortDate(p.targetDate)}</span>
-        <span className="countdown-pill xs">{STATUS_LABEL[p.status] ?? p.status}</span>
-      </div>
+    <button className="countdown is-calm" onClick={() => go("progress")}>
+      <span className="eyebrow-plain">Target · {shortDate(p.targetDate)}</span>
       <div className="countdown-nums">
         <div>
           <span className="big-number num">{p.daysLeft}</span>
-          <span className="xs muted"> days left</span>
-        </div>
-        <div>
-          <span className="big-number num">{Math.round(p.remainingMinutes / 60)}</span>
-          <span className="xs muted"> h of plan left</span>
+          <span className="xs muted"> days to go</span>
         </div>
       </div>
       <div className="xs muted" style={{ textAlign: "left" }}>

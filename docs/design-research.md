@@ -20,3 +20,16 @@ independent implementation/explanation, coming back after a break). Confetti res
 motion and can be switched off in Settings (Celebrations). Kept non-punishing: a day counts at the minimum
 target, one missed day per week is forgiven, today can't break a streak, badges (3/7/14/30/60/100)
 are kept once earned, and a broken streak is never announced. Rules: `services/streaks.rs`.
+
+Owner override (2026-12-08): "dull" → a livelier but professional look (`src/styles/vivid.css`, loaded last).
+A first rainbow pass was rejected as "too much"; the kept direction, from Lazyweb references opened that day
+(Brilliant: clean base, colour in status chips; Reclaim: colour-coded sidebar; Duolingo/Finch: visible rewards)
+and macOS System Settings (coloured icon tiles with white glyphs in a neutral sidebar):
+
+| Decision | Where |
+|---|---|
+| **Adopt** coloured section icon tiles, duotone glyphs (outline + soft fill), new Today/My plan icons | `components/Icon.tsx`, `App.tsx` `.nav-icon` |
+| **Adopt** colour only where it means something: track edge on task cards, status on countdown, day level on the Low/Normal/High thumb | `vivid.css` |
+| **Adopt** quiet texture: fine grain + faint colour wash, white cards with a top highlight, frosted sidebar and focus bar | `vivid.css` |
+| **Adopt** short, one-shot motion: page fade, tile pop on navigation, single bar sheen, done badge, hover lifts | `vivid.css` (all off under reduced motion) |
+| **Reject** gradient text, multi-hue gradients on chrome, looping glows (read as gimmicky) | — |

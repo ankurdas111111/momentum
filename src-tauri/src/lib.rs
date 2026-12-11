@@ -50,6 +50,8 @@ pub fn run() {
             init_logging(&data_dir);
             let db = Arc::new(Db::open(&data_dir.join("momentum.sqlite3"))?);
             let device_id = db.read(services::prefs::device_id)?;
+            // Load when the study day ends before anything asks for "today".
+            let _ = db.read(services::prefs::day_end);
             tracing::info!(version = env!("CARGO_PKG_VERSION"), dir = %data_dir.display(), "Momentum starting");
 
             let handle = app.handle().clone();
@@ -106,6 +108,7 @@ pub fn run() {
             commands::plan::set_target_date,
             commands::plan::set_day_level,
             commands::plan::add_bonus_session,
+            commands::plan::start_track,
             commands::plan::create_task,
             commands::plan::update_task,
             commands::plan::complete_task,
@@ -139,6 +142,8 @@ pub fn run() {
             commands::insights::get_analytics,
             commands::insights::get_week_review,
             commands::insights::save_week_notes,
+            commands::insights::get_readiness,
+            commands::insights::rate_readiness,
             commands::insights::list_achievements,
             commands::settings::get_preferences,
             commands::settings::save_preferences,

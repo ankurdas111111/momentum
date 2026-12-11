@@ -1,4 +1,14 @@
+import { calmTitle, stepNotes } from "./calm";
 import type { StudySetup, TaskCategory } from "./types";
+
+/** Who is studying, from Settings → Profile. */
+export interface CoachProfile {
+  currentRole: string;
+  experienceYears: number;
+  target: string;
+  backendStack: string;
+  dsaLanguage: string;
+}
 
 export interface CoachInput {
   title: string;
@@ -10,6 +20,15 @@ export interface CoachInput {
   overPlanned?: number;
   now: Date;
   setup?: StudySetup | null;
+  /** The task follows a step of the user's uploaded plan. */
+  planStep?: boolean;
+  profile?: CoachProfile | null;
+  /** Where the step stands: earlier finished sessions, minutes so far and the note saved last time. */
+  progress?: { earlierSessions: number; loggedMinutes: number; lastEvidence?: string | null; lastOn?: string | null } | null;
+  /** The user's own 1-5 interview-readiness rating for this area. */
+  readiness?: { label: string; score: number } | null;
+  /** Light = tired after work; bonus = an extra round with energy to spare. */
+  energy?: "light" | "steady" | "bonus";
 }
 
 const TRACK: Record<TaskCategory, string> = {
@@ -57,78 +76,76 @@ function guidance(c: TaskCategory | null, setup?: StudySetup | null): string[] {
   }
 }
 
-/** Total minutes of a plan step, read from the planner's "Estimated 7 h 30 min in total" note (0 if absent). */
-function stepMinutes(description: string): number {
-  const est = /Estimated ((?:\d+\s*h)?\s*(?:\d+\s*min)?) in total/i.exec(description)?.[1];
-  if (!est) return 0;
-  const h = /(\d+)\s*h/.exec(est)?.[1];
-  const min = /(\d+)\s*min/.exec(est)?.[1];
-  return Number(h ?? 0) * 60 + Number(min ?? 0);
+const READY = ["not yet", "shaky", "with hints", "mostly solid", "interview-ready"];
+
+function whoAmI(p?: CoachProfile | null): string {
+  if (!p || !p.currentRole) return "I'm preparing for SDE-1 backend (Java) interviews.";
+  const years = p.experienceYears > 0 ? `, ${p.experienceYears} years` : "";
+  const stack = p.backendStack ? `; ${p.backendStack}` : "";
+  const dsa = p.dsaLanguage ? `; DSA in ${p.dsaLanguage}` : "";
+  return `I'm a ${p.currentRole}${years}${stack}${dsa}, preparing for ${p.target || "SDE-1 backend"} interviews.`;
 }
 
-const hhmm =(d: Date) => d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false });
-
-/** A generic coaching prompt for Claude chat that keeps one study session inside its time box. */
+/**
+ * A session brief for Claude chat (rebuilt 2026-12-11: the old prompt spent most of its words on clock rituals and
+ * opened with questions about my level). It carries what the app already knows: who I am, the step's goal, where the
+ * last session stopped, my readiness and my energy, so Claude starts teaching in its first reply.
+ */
 export function buildCoachPrompt(i: CoachInput): string {
   const m = Math.max(5, Math.round(i.minutes));
-  const end = new Date(i.now.getTime() + m * 60_000);
-  const wrap = new Date(end.getTime() - (m <= 15 ? 3 : 5) * 60_000);
+  const wrapAt = Math.max(3, m - (m <= 15 ? 3 : 8));
   const noAi = /\bno ai\b/i.test(`${i.title} ${i.description}`);
   const track = i.category ? TRACK[i.category] : "Study";
+  const notes = i.planStep ? stepNotes(i.description) : i.description.replace(/\s*Go at your own pace:[^.]*\./g, "").trim();
+  const revisionDsa = i.category === "dsa" && i.planStep && /re-?solve|revis/i.test(`${i.title} ${notes}`);
 
-  const lines = [
-    "You are my study coach for one session. I'm preparing for SDE-1 backend (Java) interviews and I train in fixed time boxes.",
-    "",
-    "Session",
-    `- Task: ${i.title}`,
-    `- Track: ${track}`,
-  ];
-  // Drop the in-app pacing instruction; it is addressed to the user, not to Claude.
-  const details = i.description.replace(/\s*Go at your own pace:[^.]*\./g, "").trim();
-  if (details) lines.push(`- Details: ${details}`);
-  lines.push(`- Time box: ${m} min. It's ${hhmm(i.now)} now; I stop at ${hhmm(end)}.`);
-  if (i.overPlanned) lines.push(`- I've already used my planned ${i.overPlanned} min, so treat this as a short wrap-up.`);
+  const lines = [whoAmI(i.profile), "Coach me through one focused study session.", "", `Today: ${track} · ${calmTitle(i.title)}`];
+  if (notes) lines.push(`Goal for this step: ${notes}`);
+  const pr = i.progress;
+  if (pr && (pr.earlierSessions > 0 || pr.loggedMinutes > 0)) {
+    const last = pr.lastEvidence?.trim() ? ` Last time${pr.lastOn ? ` (${pr.lastOn})` : ""} I noted: "${pr.lastEvidence.trim()}"` : "";
+    lines.push(`Where I am: session ${pr.earlierSessions + 1} on this step, ${pr.loggedMinutes} min so far.${last} Continue from there; don't repeat what's done.`);
+  } else if (i.planStep) {
+    lines.push("Where I am: first session on this step.");
+  }
+  if (i.readiness) lines.push(`My own interview-readiness rating for ${i.readiness.label}: ${i.readiness.score}/5 (${READY[i.readiness.score - 1]}).`);
+  lines.push(`Time: ${m} min.${i.overPlanned ? ` I've already used my planned ${i.overPlanned} min, so this is a short wrap-up.` : ""}`);
+  if (i.energy === "light") lines.push("Energy: tired after work. Keep it light: a quick recap, then small exercises. No heavy new theory today.");
+  if (i.energy === "bonus") lines.push("Energy: this is a bonus round and I'm fresh. Push me a little harder than usual.");
 
-  const g = guidance(i.category, i.setup);
+  const g = revisionDsa
+    ? [
+        "This is revision: I've solved these problems before. For each one, I say the pattern and approach from memory before coding. If I'm stuck for 10 minutes, give one hint about the pattern, never the code.",
+        "After each problem: its complexity, the edge cases I missed, and the 1-line idea to remember.",
+      ]
+    : guidance(i.category, i.setup);
   if (g.length) lines.push("", ...g);
 
-  const timing = [
-    `You can't see a clock, so go by the times I type. If I write "start HH:MM", shift every checkpoint and the stop time by the same amount. When I write "time HH:MM", say in one line whether I'm on track and what to drop if I'm behind.`,
-    "If I drift to anything outside this task, note it under \"Later\" in one line and bring me back to the current checkpoint.",
-  ];
-  const close = `From ${hhmm(wrap)}, no new material: ask me 3 recall questions, then give a 2-line summary I can paste as evidence, and say whether this step is finished or what to continue next session.`;
-
-  lines.push("", "How to run the session");
+  const wrapUp = `When I type "wrap up" (around minute ${wrapAt}), stop new material: ask me 3 short recall questions and one "explain it as you would in an interview, in 2 minutes", then give me a 2-line note to paste as evidence (what I did, what's left) and say whether this step is done.`;
   let rules: string[];
   if (noAi) {
     rules = [
-      "This session is meant to be done WITHOUT AI help. Don't explain the topic, give hints or write code, even if I ask; remind me of this rule instead.",
-      `Your first reply: if the task needs exercises, state them (problem statements only, no hints), then a plan of 3-5 checkpoints with clock times that ends by ${hhmm(end)}. Then wait while I work.`,
-      ...timing,
-      "When I paste my result at the end, review it like an interviewer and list the mistakes without fixing them. Then give a 2-line summary I can paste as evidence.",
+      "This session is WITHOUT AI help. Don't explain, hint or write code, even if I ask; remind me of the rule instead.",
+      "Your first reply: the exercise statements only (no hints), then wait while I work.",
+      "When I paste my result, review it like an interviewer and list the mistakes without fixing them. Then give a 2-line note I can paste as evidence.",
     ];
   } else if (i.category === "interview") {
     rules = [
-      `Your first reply starts the round: one problem or question and nothing else. The round ends at ${hhmm(wrap)}.`,
-      "During the round, behave like a real interviewer: answer clarifying questions briefly, ask me to explain my approach and complexity, and give no hints unless I'm stuck for a long time and ask.",
-      ...timing,
-      `At ${hhmm(wrap)} or when I say "done", stop the round and give feedback: a 1-4 score for problem solving, code and communication, the 3 most important fixes, and a 2-line summary I can paste as evidence.`,
+      "Act as the interviewer. Your first reply starts the round: one problem or question and nothing else.",
+      "During the round: answer clarifying questions briefly, ask me to explain my approach and complexity, and give no hints unless I'm stuck for a long time and ask.",
+      'When I type "done", stop and give feedback: a 1-4 score for problem solving, code and communication, the 3 most important fixes, and a 2-line note I can paste as evidence.',
     ];
   } else {
-    const multi = stepMinutes(i.description) > m;
     rules = [
-      multi
-        ? "This step spans several sessions. Your first reply asks me at most 2 short questions, and one of them must be what I've already covered of this step. Nothing else; wait for my answers, then plan only what's left."
-        : "Your first reply asks me at most 2 short questions to find my level on this task, and nothing else. Wait for my answers.",
-      `After I answer, give a plan of 3-5 checkpoints with clock times ending by ${hhmm(end)}. If the task doesn't fit, say what you cut and keep it for the next session. Then start checkpoint 1.`,
-      'Make me do the work: ask me to try first, give hints in steps (a nudge, then a stronger hint) and show a full solution only when I type "solution".',
-      "Keep each reply short: one idea, example or exercise, ending with exactly one thing for me to do. No long lessons or summaries mid-session.",
-      "When I share code or an answer, review it like an interviewer: correctness, edge cases, complexity, naming. Point out the problems; don't rewrite it unless I ask.",
-      ...timing,
-      close,
+      `Start right away: your first reply gives me the first small exercise or question${pr?.lastEvidence ? ", picking up from my last note" : ""}. Don't ask about my level; adjust from my answers.`,
+      'One idea per reply, ending with exactly one thing for me to do. I write the code; hint in two steps (a nudge, then a stronger hint) and show a full solution only if I type "solution".',
+      "Review my code and answers like an interviewer: correctness, edge cases, complexity, naming, design. Point out problems; don't rewrite unless I ask.",
+      "Along the way, tell me what interviewers usually ask about this topic and the common traps.",
+      'If I drift off this step, park it under "Later" in one line and bring me back.',
+      wrapUp,
     ];
   }
-  lines.push(...rules.map((r, n) => `${n + 1}. ${r}`));
+  lines.push("", "How to coach me", ...rules.map((r, n) => `${n + 1}. ${r}`));
   return lines.join("\n");
 }
 

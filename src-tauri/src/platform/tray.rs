@@ -98,7 +98,7 @@ fn handle(app: &AppHandle, id: &str) -> AppResult<()> {
                 None => {
                     let v = today::view(tx, &device, Local::now())?;
                     match v.next_task_id {
-                        Some(task) => sessions::start(tx, &device, &task, Local::now().date_naive(), now).map(|_| ()),
+                        Some(task) => sessions::start(tx, &device, &task, crate::util::today(), now).map(|_| ()),
                         None => Err(crate::error::AppError::Validation("Nothing left in today's plan.".into())),
                     }
                 }

@@ -304,16 +304,65 @@ pub const DSA_PATTERNS: &[&str] = &[
     "Intervals",
 ];
 
-/// Default schedule template: one 30-min task in the workday, 120 min at night (night = most productive).
-/// No review block: the user adds one to the schedule if they want it (2026-12-07).
+/// Default schedule template: a 2-hour Normal day (owner requests 2026-12-10/11): 30 min backend / interview
+/// topics in the workday; at night one hour on Java and DSA on alternate days, then 30 min of job applications.
+/// No review block by default.
 pub const DEFAULT_BLOCKS: &[(&str, &str, &str, i32)] = &[
+    ("workday", "backend", "Backend engineering or interview topics", 30),
+    ("night", "alternate", "Java or DSA (alternate days)", 60),
+    ("night", "applications", "Job applications", 30),
+];
+
+/// Earlier default templates. Untouched copies are moved to DEFAULT_BLOCKS.
+pub const PREVIOUS_DEFAULT_BLOCKS: &[&[(&str, &str, &str, i32)]] = &[
+    OLD_DEFAULT_BLOCKS,
+    REV5_DEFAULT_BLOCKS,
+    REV7_DEFAULT_BLOCKS,
+    REV14_DEFAULT_BLOCKS,
+    REV15_DEFAULT_BLOCKS,
+    REV16_DEFAULT_BLOCKS,
+    REV18_DEFAULT_BLOCKS,
+];
+
+/// Planner rev 18 (one day only, reverted in rev 19): 30 min DSA nightly + 30 min Java or LLD on alternate days.
+pub const REV18_DEFAULT_BLOCKS: &[(&str, &str, &str, i32)] = &[
+    ("workday", "backend", "Backend engineering or interview topics", 30),
+    ("night", "dsa", "DSA revision", 30),
+    ("night", "alternate", "Java or LLD (alternate days)", 30),
+    ("night", "applications", "Job applications", 30),
+];
+
+/// Planner rev 16: Java 45 and DSA 45 every night.
+pub const REV16_DEFAULT_BLOCKS: &[(&str, &str, &str, i32)] = &[
+    ("workday", "backend", "Backend engineering or interview topics", 30),
+    ("night", "focus", "Java, LLD or implementation", 45),
+    ("night", "dsa", "C++ DSA", 45),
+];
+
+/// Planner rev 15: Java 1 h, backend 15 min.
+pub const REV15_DEFAULT_BLOCKS: &[(&str, &str, &str, i32)] = &[
+    ("workday", "backend", "Backend engineering or interview topics", 15),
+    ("night", "focus", "Java, LLD or implementation", 60),
+    ("night", "dsa", "C++ DSA", 45),
+];
+
+/// The first 2-hour default (planner rev 14): DSA split 30 + 30.
+pub const REV14_DEFAULT_BLOCKS: &[(&str, &str, &str, i32)] = &[
+    ("workday", "dsa", "One DSA problem", 30),
+    ("night", "focus", "Java, LLD or implementation", 60),
+    ("night", "dsa", "C++ DSA", 30),
+];
+
+/// The 2.5-hour default (planner revs 7-13).
+pub const REV7_DEFAULT_BLOCKS: &[(&str, &str, &str, i32)] = &[
     ("workday", "dsa", "One DSA problem", 30),
     ("night", "focus", "Java, LLD or implementation", 75),
     ("night", "dsa", "C++ DSA", 45),
 ];
 
-/// Earlier default templates. Untouched copies are moved to DEFAULT_BLOCKS.
-pub const PREVIOUS_DEFAULT_BLOCKS: &[&[(&str, &str, &str, i32)]] = &[OLD_DEFAULT_BLOCKS, REV5_DEFAULT_BLOCKS];
+/// Day sizes: the current default and the earlier one, which an untouched install moves to.
+pub const DEFAULT_NORMAL_MINUTES: i32 = 120;
+pub const PREVIOUS_NORMAL_MINUTES: i32 = 150;
 
 /// The default from planner rev 5: one workday task plus a 10-min night review.
 pub const REV5_DEFAULT_BLOCKS: &[(&str, &str, &str, i32)] = &[
@@ -418,7 +467,7 @@ fn default_preferences() -> Vec<(&'static str, serde_json::Value)> {
                 "dsaLanguage": "C++"
             }),
         ),
-        ("capacity", json!({ "reduced": 60, "minimum": 25, "normal": 150 })),
+        ("capacity", json!({ "reduced": 60, "minimum": 25, "normal": DEFAULT_NORMAL_MINUTES })),
         ("defaultMode", json!("full")),
         (
             "reminders",
@@ -456,7 +505,7 @@ mod tests {
             let deps: i64 = c.query_row("SELECT COUNT(*) FROM milestone_deps", [], |r| r.get(0))?;
             assert_eq!(phases, 5);
             assert!(items > 60, "items = {items}");
-            assert_eq!(blocks, 150);
+            assert_eq!(blocks, 120);
             assert!(deps >= 10);
             Ok(())
         })

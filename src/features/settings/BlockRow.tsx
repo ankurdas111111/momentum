@@ -8,10 +8,15 @@ import { useAction } from "../../lib/store";
 import type { ScheduleBlock, Slot } from "../../lib/types";
 import { NumberInput } from "./NumberInput";
 
-const CATEGORY_KEYS = ["java", "dsa", "lld", "focus", "spring", "backend", "capstone", "interview", "review"];
+const CATEGORY_KEYS = ["java", "dsa", "lld", "focus", "alternate", "spring", "backend", "capstone", "interview", "review", "applications"];
+const SPECIAL_LABEL: Record<string, string> = {
+  focus: "Focus (follows your roadmap phase)",
+  alternate: "Java or DSA (alternate days)",
+  applications: "Job applications",
+};
 const CATEGORIES = CATEGORY_KEYS.map((value) => ({
   value,
-  label: value === "focus" ? "Focus (follows your roadmap phase)" : ((CATEGORY_LABEL as Record<string, string>)[value] ?? value),
+  label: SPECIAL_LABEL[value] ?? (CATEGORY_LABEL as Record<string, string>)[value] ?? value,
 }));
 
 interface Props {

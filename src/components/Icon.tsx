@@ -1,12 +1,14 @@
-// Stroke icons drawn for Momentum (24px grid, 1.6 stroke). Decorative unless `label` is given.
+// Outline icons drawn for Momentum: 24px grid, one 1.6 stroke weight, rounded joins, no fills (owner request
+// 2026-12-08: professional and elegant). Decorative unless `label` is given.
 const PATHS: Record<string, string> = {
-  today: "M4 7h16M4 12h16M4 17h10",
-  roadmap: "M5 19V5m0 0 4 3 5-3 5 3v11l-5-3-5 3-4-3",
-  dsa: "M8 9l-4 3 4 3M16 9l4 3-4 3M14 5l-4 14",
-  java: "M7 3h10v4a5 5 0 0 1-10 0V3zM5 21h14M9 17h6",
-  spring: "M12 21c-5 0-8-3.5-8-8 0-5 5-8 14-9-1 9-4 17-6 17zM8 17c2-3 5-6 9-8",
-  capstone: "M3 7l9-4 9 4-9 4-9-4zm0 5l9 4 9-4M3 17l9 4 9-4",
-  analytics: "M4 20V10m6 10V4m6 16v-7m6 7H2",
+  today: "M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v12A1.5 1.5 0 0 1 19 20.5H5A1.5 1.5 0 0 1 3.5 19V7A1.5 1.5 0 0 1 5 5.5zM3.5 10h17M8 3.5v4M16 3.5v4M9 14.5l2 2 4-4",
+  list: "M10 6.5h10M10 12h10M10 17.5h10M4 6.5l1.2 1.2L7.5 5.4M4 12l1.2 1.2 2.3-2.3M4 17.5l1.2 1.2 2.3-2.3",
+  roadmap: "M9 4.5 3.5 6.8v12.7L9 17.2l6 2.3 5.5-2.3V4.5L15 6.8 9 4.5zM9 4.5v12.7M15 6.8v12.7",
+  dsa: "M8.5 8 4.5 12l4 4M15.5 8l4 4-4 4",
+  java: "M5 9.5h11v4.5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5V9.5zM16 11h1.5a2.5 2.5 0 0 1 0 5H16M8.5 3.5c-.6.9.6 2.1 0 3M12 3.5c-.6.9.6 2.1 0 3",
+  spring: "M11 20a7 7 0 0 1-7-7c0-6 5.5-9 16-9 0 9.5-3.5 16-9 16zM4.5 19.5c3.5-4.5 7-7 10.5-9",
+  capstone: "M12 3.5 3.5 8 12 12.5 20.5 8 12 3.5zM3.5 12.5 12 17l8.5-4.5M3.5 16.5 12 21l8.5-4.5",
+  analytics: "M4 4v15a1 1 0 0 0 1 1h15M8.5 16v-3.5M13 16V8.5M17.5 16v-6",
   settings: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm7.4-3a7.4 7.4 0 0 0-.1-1.3l2-1.6-2-3.4-2.4 1a7.6 7.6 0 0 0-2.2-1.3L14.4 3h-4l-.4 2.4a7.6 7.6 0 0 0-2.2 1.3l-2.4-1-2 3.4 2 1.6a7.4 7.4 0 0 0 0 2.6l-2 1.6 2 3.4 2.4-1a7.6 7.6 0 0 0 2.2 1.3l.4 2.4h4l.4-2.4a7.6 7.6 0 0 0 2.2-1.3l2.4 1 2-3.4-2-1.6c.1-.4.1-.9.1-1.3z",
   play: "M8 5v14l11-7z",
   pause: "M8 5v14M16 5v14",

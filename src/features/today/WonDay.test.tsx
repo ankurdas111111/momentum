@@ -5,7 +5,7 @@ import { winTier } from "./WonDay";
 const day = (mode: TodayView["mode"], highDay: boolean) => ({ mode, highDay }) as TodayView;
 
 describe("winTier", () => {
-  it("Low and Minimum days are small wins, High days big ones", () => {
+  it("Light and Minimum days are small wins, Steady the full win, Bonus the extra", () => {
     expect(winTier(day("reduced", false))).toBe("low");
     expect(winTier(day("minimum", false))).toBe("low");
     expect(winTier(day("full", false))).toBe("normal");

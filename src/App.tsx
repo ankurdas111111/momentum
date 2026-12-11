@@ -9,14 +9,15 @@ import { CompleteDialog } from "./features/today/CompleteDialog";
 import { TodayPage } from "./features/today/TodayPage";
 import { DayLevelSwitch } from "./features/today/DayLevelSwitch";
 import { SyncIndicator } from "./features/settings/SyncIndicator";
-import { Celebrations, LevelChip } from "./features/progress/widgets";
+import { Celebrations } from "./features/progress/widgets";
 import { StepMoment } from "./features/progress/StepMoment";
 import { useCelebrations } from "./hooks/useCelebrations";
 import { useTextPrefs, useTheme } from "./hooks/useTheme";
 import { api } from "./lib/api";
-import { MOD_KEY } from "./lib/format";
+import { MOD_KEY, setDayEnd } from "./lib/format";
 import { listenForBackendChanges, toast, useQuery } from "./lib/store";
 import type { Task } from "./lib/types";
+import { BrandMark } from "./components/BrandMark";
 
 const PlanPage = lazy(() => import("./features/plan/PlanPage"));
 const RoadmapPage = lazy(() => import("./features/roadmap/RoadmapPage"));
@@ -59,6 +60,8 @@ export default function App() {
   const [completing, setCompletingState] = useState<{ task: Task; startNext: boolean } | null>(null);
   const setCompleting = useCallback((task: Task | null, opts?: { startNext?: boolean }) => setCompletingState(task ? { task, startNext: !!opts?.startNext } : null), []);
   const prefs = useQuery(() => api.getPreferences());
+  // Keep the frontend's "today" on the same day boundary as the app (Settings > Profile & capacity).
+  setDayEnd(prefs.data?.dayEnd);
   const myPlan = useQuery(() => api.getMyPlan());
   const [libraryOpen, setLibraryOpen] = useState<boolean | null>(() => {
     try {
@@ -140,8 +143,10 @@ export default function App() {
   const navButton = (n: (typeof NAV)[number]) => {
     const i = NAV.indexOf(n);
     return (
-      <button key={n.route} className="nav-item" aria-current={route === n.route ? "page" : undefined} onClick={() => go(n.route)}>
-        <Icon name={n.icon} />
+      <button key={n.route} className="nav-item" data-route={n.route} aria-current={route === n.route ? "page" : undefined} onClick={() => go(n.route)}>
+        <span className="nav-icon" aria-hidden>
+          <Icon name={n.icon} size={17} />
+        </span>
         <span>{n.label}</span>
         {n.route === "dsa" && dueCount > 0 && route !== "dsa" ? (
           <span className="nav-badge num" aria-label={`${dueCount} problems due for revision`}>
@@ -167,13 +172,9 @@ export default function App() {
         </button>
         <nav className="sidebar" aria-label="Sections">
           <div className="brand">
-            <svg width="22" height="22" viewBox="0 0 1024 1024" aria-hidden>
-              <rect x="64" y="64" width="896" height="896" rx="200" fill="var(--accent)" />
-              <path d="M248 700 L408 700 L408 560 L568 560 L568 420 L728 420 L728 300" fill="none" stroke="#fff" strokeWidth="80" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
+            <BrandMark />
             Momentum
           </div>
-          <LevelChip />
           <DayLevelSwitch />
           {main.map(navButton)}
           <button
@@ -198,8 +199,10 @@ export default function App() {
             <CoachPromptButton />
             <SyncIndicator onOpen={() => go("settings", { tab: "sync" })} />
             {settings && (
-              <button className="nav-item" aria-current={route === "settings" ? "page" : undefined} onClick={() => go("settings")}>
-                <Icon name="settings" />
+              <button className="nav-item" data-route="settings" aria-current={route === "settings" ? "page" : undefined} onClick={() => go("settings")}>
+                <span className="nav-icon" aria-hidden>
+                  <Icon name="settings" size={17} />
+                </span>
                 <span>Settings</span>
                 <span className="kbd">
                   {MOD_KEY}0

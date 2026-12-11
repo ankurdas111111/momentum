@@ -34,8 +34,29 @@ pub fn parse_date(s: &str) -> Option<NaiveDate> {
     NaiveDate::parse_from_str(s, "%Y-%m-%d").ok()
 }
 
+/// Minutes after midnight when the study day ends (owner request 2026-12-08; default 05:00). A session at 1 AM
+/// still belongs to the day it started. Set from the `dayEnd` preference whenever preferences are read or saved.
+static DAY_END_MINUTES: std::sync::atomic::AtomicI64 = std::sync::atomic::AtomicI64::new(5 * 60);
+
+pub fn set_day_end(minutes: i64) {
+    DAY_END_MINUTES.store(minutes.clamp(0, 6 * 60), std::sync::atomic::Ordering::Relaxed);
+}
+
+pub fn day_end_minutes() -> i64 {
+    DAY_END_MINUTES.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+/// The study day `now` belongs to, given a day that ends `day_end` minutes after midnight.
+pub fn study_date_at(now: DateTime<Local>, day_end: i64) -> NaiveDate {
+    (now - Duration::minutes(day_end)).date_naive()
+}
+
+pub fn study_date(now: DateTime<Local>) -> NaiveDate {
+    study_date_at(now, day_end_minutes())
+}
+
 pub fn today() -> NaiveDate {
-    Local::now().date_naive()
+    study_date(Local::now())
 }
 
 /// Monday of the week containing `d`.
@@ -66,6 +87,17 @@ pub fn human_minutes(m: i32) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_late_night_session_belongs_to_the_day_it_started() {
+        use chrono::TimeZone;
+        let at = |h, m| Local.with_ymd_and_hms(2026, 12, 9, h, m, 0).unwrap();
+        let day = |s: &str| parse_date(s).unwrap();
+        assert_eq!(study_date_at(at(1, 30), 5 * 60), day("2026-12-08"), "1:30 AM is still the 8th");
+        assert_eq!(study_date_at(at(4, 59), 5 * 60), day("2026-12-08"));
+        assert_eq!(study_date_at(at(5, 0), 5 * 60), day("2026-12-09"), "the new day starts at 5:00");
+        assert_eq!(study_date_at(at(0, 10), 0), day("2026-12-09"), "a midnight boundary is the calendar day");
+    }
 
     #[test]
     fn stable_ids_are_deterministic_and_distinct() {

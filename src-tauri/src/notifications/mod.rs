@@ -31,7 +31,7 @@ pub fn snoozed_until(conn: &rusqlite::Connection) -> AppResult<Option<DateTime<U
 }
 
 pub fn build_context(tx: &Transaction, device_id: &str, now: DateTime<Local>, started: NaiveDateTime) -> AppResult<Context> {
-    let day = now.date_naive();
+    let day = crate::util::study_date(now);
     planner::ensure_today(tx, day)?; // daily reset: a new day gets its plan even if the window stays hidden
     let list = tasks::for_date(tx, day)?;
     let active = sessions::active(tx, device_id)?;
@@ -159,7 +159,7 @@ fn tick(app: &AppHandle) -> AppResult<()> {
     let ctx = state.db.tx(|tx| build_context(tx, &state.device_id, now, state.started_at))?;
     crate::platform::tray::refresh(app);
     if let Some(r) = rules::due(&ctx) {
-        send(app, &state, &r, now.date_naive())?;
+        send(app, &state, &r, crate::util::study_date(now))?;
     }
     Ok(())
 }

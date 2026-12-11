@@ -4,7 +4,7 @@ import { TrackSection } from "../plan/PlanPage";
 import { Button } from "../../components/Button";
 import { EmptyState, ErrorState, PageSkeleton } from "../../components/Display";
 import { api } from "../../lib/api";
-import { dayString } from "../../lib/format";
+import { studyToday } from "../../lib/format";
 import { useQuery } from "../../lib/store";
 import type { DsaFilter, DsaProblem } from "../../lib/types";
 import { AddProblemDialog } from "./AddProblemDialog";
@@ -33,7 +33,7 @@ export default function DsaPage() {
   const search = useDebounced(searchText.trim(), 200);
   const [adding, setAdding] = useState(false);
   const [selected, setSelected] = useState<DsaProblem | null>(null);
-  const today = dayString(new Date());
+  const today = studyToday();
 
   const filter = useMemo<DsaFilter>(() => (search ? { ...facets, search } : facets), [facets, search]);
   const { data, error, reload } = useQuery(() => api.getDsa(filter), [JSON.stringify(filter)]);

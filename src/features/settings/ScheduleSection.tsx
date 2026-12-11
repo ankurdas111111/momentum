@@ -39,7 +39,7 @@ export function ScheduleSection() {
   };
 
   return (
-    <SectionShell title="Schedule template" description="The blocks Momentum turns into tasks each day. Reduced and Minimum modes scale this template; changes apply from the next generated day.">
+    <SectionShell title="Schedule template" description="The blocks Momentum turns into tasks each day when Today is a fixed schedule (in menu mode only Job applications is pre-planned). Light and Minimum days scale this template; changes apply from the next generated day.">
       <div className="panel settings-card">
         <div className="total-line">
           <span className="big-number num">{total}</span>

@@ -27,8 +27,12 @@ impl Db {
         Self::init(conn)
     }
 
+    /// Test databases. They keep the fixed schedule so the planner's block tests stay meaningful; menu tests
+    /// switch with `planStyle` (decision 0001 made the menu the default for real databases).
     pub fn open_in_memory() -> AppResult<Self> {
-        Self::init(Connection::open_in_memory()?)
+        let db = Self::init(Connection::open_in_memory()?)?;
+        kv_set(&db.lock(), KvTable::Preferences, "planStyle", "\"schedule\"")?;
+        Ok(db)
     }
 
     fn init(mut conn: Connection) -> AppResult<Self> {

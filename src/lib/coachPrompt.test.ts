@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildCoachPrompt } from "./coachPrompt";
+import { buildCoachPrompt, type CoachInput } from "./coachPrompt";
 
 const now = new Date(2026, 11, 7, 20, 0);
 const setup = {
@@ -11,55 +11,67 @@ const setup = {
   capstoneStack: "",
   completed: true,
 };
+const profile = { currentRole: "Product Support Engineer", experienceYears: 2, target: "Backend SDE-1", backendStack: "Java + Spring Boot", dsaLanguage: "C++" };
+const javaStep =
+  "Finish by Fri 18 Dec. PaymentMethod with UPI and card implementations, passed into CheckoutService through its constructor. Estimated 1 h 45 min in total; it can take several sessions. When you complete the task, say whether the step is done or continues.";
+const base: CoachInput = { title: "Java · step 3 of 12: Interfaces and composition", description: javaStep, category: "java", minutes: 60, now, setup, planStep: true, profile };
 
-describe("buildCoachPrompt", () => {
-  it("states the task, the time box and the stop time", () => {
-    const p = buildCoachPrompt({ title: "Java · step 3 of 12: Interfaces", description: "PaymentMethod with UPI", category: "java", minutes: 45, now, setup });
-    expect(p).toContain("Task: Java · step 3 of 12: Interfaces");
-    expect(p).toContain("Details: PaymentMethod with UPI");
-    expect(p).toContain("Time box: 45 min");
-    expect(p).toContain("It's 20:00 now; I stop at 20:45.");
-    expect(p).toContain("From 20:40, no new material");
+describe("buildCoachPrompt (session brief)", () => {
+  it("says who I am and the step's goal, without the app's own notes", () => {
+    const p = buildCoachPrompt(base);
+    expect(p).toContain("I'm a Product Support Engineer, 2 years; Java + Spring Boot; DSA in C++, preparing for Backend SDE-1 interviews.");
+    expect(p).toContain("Today: Java · Interfaces and composition");
+    expect(p).toContain("Goal for this step: PaymentMethod with UPI and card implementations, passed into CheckoutService through its constructor.");
+    expect(p).not.toMatch(/Finish by|Estimated|step 3 of 12|When you complete/);
   });
 
-  it("drops the in-app pacing note meant for the user", () => {
-    const description = "Strategy + Factory. Current stage: Not started. Go at your own pace: when you complete this, say whether to continue the topic next time or move on.";
-    const p = buildCoachPrompt({ title: "Java: patterns", description, category: "java", minutes: 30, now, setup });
-    expect(p).toContain("Details: Strategy + Factory. Current stage: Not started.");
-    expect(p).not.toContain("own pace");
-    expect(p).toContain('show a full solution only when I type "solution"');
+  it("starts teaching at once instead of asking about my level, and has no clock rituals", () => {
+    const p = buildCoachPrompt(base);
+    expect(p).toContain("Start right away: your first reply gives me the first small exercise");
+    expect(p).toContain("Don't ask about my level");
+    expect(p).not.toMatch(/HH:MM|start \d|checkpoint/);
+    expect(p).toContain('When I type "wrap up" (around minute 52)');
+    expect(p).toContain("what interviewers usually ask");
   });
 
-  it("never names a DSA problem and carries the sheet position", () => {
+  it("carries on from the last session's note", () => {
+    const p = buildCoachPrompt({ ...base, progress: { earlierSessions: 1, loggedMinutes: 40, lastEvidence: "Wrote PaymentMethod and UpiPayment; card left.", lastOn: "2026-12-09" } });
+    expect(p).toContain('Where I am: session 2 on this step, 40 min so far. Last time (2026-12-09) I noted: "Wrote PaymentMethod and UpiPayment; card left." Continue from there');
+    expect(p).toContain("picking up from my last note");
+    expect(buildCoachPrompt(base)).toContain("Where I am: first session on this step.");
+  });
+
+  it("uses my readiness rating and today's energy", () => {
+    const p = buildCoachPrompt({ ...base, readiness: { label: "Core Java", score: 3 }, energy: "light" });
+    expect(p).toContain("rating for Core Java: 3/5 (with hints)");
+    expect(p).toContain("Energy: tired after work. Keep it light");
+    expect(buildCoachPrompt({ ...base, energy: "bonus" })).toContain("bonus round");
+  });
+
+  it("treats DSA revision steps as revision of problems I've solved", () => {
+    const p = buildCoachPrompt({ ...base, title: "DSA · step 3 of 17: Revise two pointers and sliding window", category: "dsa", description: "Finish by Fri 18 Dec. 3Sum, container with most water, trapping rain water." });
+    expect(p).toContain("This is revision: I've solved these problems before.");
+    expect(p).not.toContain("Don't choose or name a problem");
+  });
+
+  it("keeps the sheet guidance for DSA without an uploaded plan", () => {
     const p = buildCoachPrompt({ title: "DSA: Striver's A2Z sheet", description: "", category: "dsa", minutes: 60, now, setup });
     expect(p).toContain("Don't choose or name a problem for me");
     expect(p).toContain("I'm currently at: Step 3: arrays.");
-    expect(p).not.toContain("Details:");
+    expect(p).toContain("I'm preparing for SDE-1 backend (Java) interviews.");
   });
 
-  it("turns Claude into a timekeeper only for no-AI tasks", () => {
-    const p = buildCoachPrompt({ title: "Java · step 1 of 12: Baseline", description: "One small task, no AI", category: "java", minutes: 45, now, setup });
-    expect(p).toContain("WITHOUT AI help");
-    expect(p).not.toContain("give hints in steps");
-  });
-
-  it("asks what was already covered when a step spans sessions", () => {
-    const p = buildCoachPrompt({ title: "DSA · step 13 of 15: Dynamic programming", description: "Estimated 10 h in total; it can take several sessions.", category: "dsa", minutes: 60, now, setup });
-    expect(p).toContain("what I've already covered of this step");
-    const single = buildCoachPrompt({ title: "Java · step 10 of 12: BigDecimal", description: "Estimated 30 min in total; it can take several sessions.", category: "java", minutes: 45, now, setup });
-    expect(single).not.toContain("already covered");
-  });
-
-  it("runs a mock interview without coaching hints", () => {
-    const p = buildCoachPrompt({ title: "Mock: DSA round", description: "", category: "interview", minutes: 60, now, setup });
-    expect(p).toContain("starts the round");
-    expect(p).not.toContain("give hints in steps");
-    expect(p).toContain('"start HH:MM"');
+  it("is only a reviewer for no-AI tasks and an interviewer for mock rounds", () => {
+    const noAi = buildCoachPrompt({ ...base, title: "Java · step 1 of 12: Baseline", description: "One small task, no AI" });
+    expect(noAi).toContain("WITHOUT AI help");
+    expect(noAi).not.toContain("hint in two steps");
+    const mock = buildCoachPrompt({ ...base, title: "Mock DSA interview", description: "", category: "interview", planStep: false });
+    expect(mock).toContain("Act as the interviewer");
+    expect(mock).toContain('When I type "done"');
   });
 
   it("keeps a minimum time box and flags an overrun", () => {
-    const p = buildCoachPrompt({ title: "LLD: Parking Lot", description: "", category: "lld", minutes: 2, overPlanned: 90, now, setup });
-    expect(p).toContain("Time box: 5 min");
-    expect(p).toContain("already used my planned 90 min");
+    const p = buildCoachPrompt({ ...base, minutes: 2, overPlanned: 90 });
+    expect(p).toContain("Time: 5 min. I've already used my planned 90 min");
   });
 });

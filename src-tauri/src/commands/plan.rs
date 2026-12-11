@@ -81,6 +81,12 @@ pub async fn start_focus(app: AppHandle, state: State<'_, AppState>, task_id: St
     mutate(&app, |tx| sessions::start(tx, &state.device_id, &task_id, today(), Utc::now()).map(|_| ()))
 }
 
+/// Menu mode (decision 0001): start a focus session on a track's current step.
+#[tauri::command]
+pub async fn start_track(app: AppHandle, state: State<'_, AppState>, track: String) -> AppResult<()> {
+    mutate(&app, |tx| crate::services::menu::start(tx, &state.device_id, &track, today(), Utc::now()).map(|_| ()))
+}
+
 #[tauri::command]
 pub async fn pause_focus(app: AppHandle, state: State<'_, AppState>) -> AppResult<()> {
     mutate(&app, |tx| sessions::pause(tx, &state.device_id, Utc::now()))

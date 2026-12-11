@@ -60,7 +60,38 @@ pub fn level_for(xp: i32) -> LevelInfo {
     LevelInfo { xp, level, title: level_title(level).into(), into_level: left, level_size: level_size(level) }
 }
 
-/// Minutes logged against each plan step (focus sessions plus manual minutes of finished tasks).
+/// Extra minutes on a card that finished its plan step: (step finished, next open step of the track, minutes).
+/// Studying past a card's planned time moves the plan forward instead of shortening the next card (owner
+/// request 2026-12-09: "if I put extra time I finish my plan faster").
+pub fn forward_credit(conn: &Connection) -> AppResult<Vec<(String, String, i32)>> {
+    let mut st = conn.prepare(
+        "SELECT ps.id, ps.track, ps.ord,
+                COALESCE((SELECT SUM(s.accumulated_seconds) FROM study_sessions s
+                          WHERE s.task_id = t.id AND s.deleted_at IS NULL AND s.state IN ('completed','stopped')), 0) / 60
+                  + t.manual_minutes - t.estimated_minutes
+         FROM tasks t JOIN plan_steps ps ON ps.id = t.plan_step_id
+         WHERE t.deleted_at IS NULL AND t.status = 'done' AND ps.status = 'done'",
+    )?;
+    let rows: Vec<(String, String, i32, i32)> =
+        st.query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)))?.collect::<Result<_, _>>()?;
+    let mut out = Vec::new();
+    for (from, track, ord, over) in rows.into_iter().filter(|r| r.3 > 0) {
+        let next: Option<String> = conn
+            .query_row(
+                "SELECT id FROM plan_steps WHERE track = ?1 AND ord > ?2 AND status != 'done' ORDER BY ord LIMIT 1",
+                params![track, ord],
+                |r| r.get(0),
+            )
+            .ok();
+        if let Some(to) = next {
+            out.push((from, to, over));
+        }
+    }
+    Ok(out)
+}
+
+/// Minutes actually logged against each plan step (focus sessions plus manual minutes of finished tasks).
+/// Used for pace (time taken against the estimate).
 pub fn spent_by_step(conn: &Connection) -> AppResult<HashMap<String, i32>> {
     let mut out: HashMap<String, i32> = HashMap::new();
     let mut st = conn.prepare(
@@ -79,6 +110,17 @@ pub fn spent_by_step(conn: &Connection) -> AppResult<HashMap<String, i32>> {
     for row in st.query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, i32>(1)?)))? {
         let (id, m) = row?;
         *out.entry(id).or_default() += m;
+    }
+    Ok(out)
+}
+
+/// How far each plan step has got: logged minutes, with a finishing card's extra time moved to the track's
+/// next step (`forward_credit`). Used for progress, time left and the finish date; pace uses `spent_by_step`.
+pub fn progress_by_step(conn: &Connection) -> AppResult<HashMap<String, i32>> {
+    let mut out = spent_by_step(conn)?;
+    for (from, to, m) in forward_credit(conn)? {
+        *out.entry(from).or_default() -= m;
+        *out.entry(to).or_default() += m;
     }
     Ok(out)
 }
@@ -105,7 +147,7 @@ pub fn compute(conn: &Connection, today: NaiveDate) -> AppResult<ProgressView> {
 
     // Plan hours.
     let steps = plan_steps::steps(conn, None)?;
-    let spent = spent_by_step(conn)?;
+    let spent = progress_by_step(conn)?;
     let mut tracks: Vec<TrackProgress> = Vec::new();
     let mut unestimated = 0;
     for s in &steps {
@@ -148,7 +190,11 @@ pub fn compute(conn: &Connection, today: NaiveDate) -> AppResult<ProgressView> {
     let by_day = sessions::minutes_by_date(conn, parse_date("2000-01-01").unwrap(), today)?;
     let on = |d: NaiveDate| by_day.get(&date_str(d)).copied().unwrap_or(0);
     let today_minutes = on(today);
-    let avg_last7 = ((1..=7).map(|i| on(add_days(today, -i))).sum::<i32>() as f64 / 7.0).round() as i32;
+    // Pace counts study only: job-application time keeps the day honest but doesn't move the plan.
+    let study = sessions::study_minutes_by_date(conn, add_days(today, -7), today)?;
+    let on_study = |d: NaiveDate| study.get(&date_str(d)).copied().unwrap_or(0);
+    let today_study = on_study(today);
+    let avg_last7 = ((1..=7).map(|i| on_study(add_days(today, -i))).sum::<i32>() as f64 / 7.0).round() as i32;
     let required = if remaining == 0 {
         0
     } else if days_left == 0 {
@@ -206,18 +252,24 @@ pub fn compute(conn: &Connection, today: NaiveDate) -> AppResult<ProgressView> {
             .map(|p| p.capacity_minutes)
             .unwrap_or(prefs::capacity(conn)?.normal)
             .max(minimum);
-        let pace_today = required.min(day_cap);
+        // Job-application time is part of the day but not study, so the quest never asks for it.
+        let apps: i32 = conn.query_row(
+            "SELECT COALESCE(SUM(estimated_minutes), 0) FROM tasks
+             WHERE plan_date = ?1 AND deleted_at IS NULL AND status != 'skipped' AND category = 'other' AND title = ?2",
+            params![date_str(today), crate::services::planner::JOB_APPLICATIONS_TITLE],
+            |r| r.get(0),
+        )?;
+        let pace_today = required.min((day_cap - apps).max(minimum));
         let detail = if required > day_cap {
             format!(
-                "Study your full {} today. Staying on course for {} needs about {} a day; Analytics shows where the gap is.",
+                "Your Steady day ({}) is today's whole win. To reach {} sooner, add a Bonus round on fresh days or move the date in Progress.",
                 human_minutes(pace_today),
-                target.format("%-d %b"),
-                human_minutes(required)
+                target.format("%-d %b")
             )
         } else {
             format!("Study {} today to stay on course for {}.", human_minutes(required), target.format("%-d %b"))
         };
-        quests.push(Quest { key: "pace".into(), title: "Keep the pace".into(), detail, xp: pace_today, done: today_minutes >= pace_today });
+        quests.push(Quest { key: "pace".into(), title: "Keep the pace".into(), detail, xp: pace_today, done: today_study >= pace_today });
     }
     quests.push(Quest {
         key: "task".into(),
@@ -302,10 +354,10 @@ mod tests {
         let today = parse_date("2027-01-28").unwrap();
         db.tx(|tx| plan_steps::import(tx, "track,step,title,total_minutes\njava,1,Big topic,1200\n", today).map(|_| ())).unwrap();
         let p = db.read(|c| compute(c, today)).unwrap();
-        assert!(p.required_per_day > 150, "4 days for 20 h");
+        assert!(p.required_per_day > 120, "4 days for 20 h");
         let pace = p.quests.iter().find(|q| q.key == "pace").unwrap();
-        assert_eq!(pace.xp, 150, "capped at a Normal day");
-        assert!(pace.detail.contains("full 2 h 30 min"), "{}", pace.detail);
+        assert_eq!(pace.xp, 90, "capped at the day's study time (2 h less 30 min of job applications)");
+        assert!(pace.detail.contains("Steady day (1 h 30 min) is today's whole win"), "{}", pace.detail);
     }
 
     #[test]

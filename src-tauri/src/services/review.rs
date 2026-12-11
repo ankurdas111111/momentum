@@ -82,7 +82,7 @@ pub fn compute(conn: &Connection, any_day: NaiveDate, today: NaiveDate) -> AppRe
         ));
     }
     if past_planned > 0 && past_actual * 2 < past_planned {
-        suggestions.push("Plan Reduced or Minimum mode for your busiest days. A short day still counts.".into());
+        suggestions.push("Plan a Light day for your busiest days. A short day still counts.".into());
     }
     if independent_steps == 0 {
         suggestions.push("Take one item to an independent implementation this week and record the evidence.".into());

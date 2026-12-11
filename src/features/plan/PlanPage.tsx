@@ -3,7 +3,7 @@ import { Badge, EmptyState, ErrorState, PageSkeleton, Progress } from "../../com
 import { Button } from "../../components/Button";
 import { Confirm } from "../../components/Dialog";
 import { api } from "../../lib/api";
-import { dayString, minutes, shortDate } from "../../lib/format";
+import { minutes, shortDate, studyToday } from "../../lib/format";
 import { Icon } from "../../components/Icon";
 import { Ring } from "../../components/Ring";
 import { finishByDate, splitFinishBy } from "../../lib/planDates";
@@ -81,6 +81,18 @@ function StepRow({
           </span>
         )}
       </div>
+      {/* A clear way to tick any step, not only the circle (owner request 2026-12-10). */}
+      <div className="path-actions">
+        {done ? (
+          <Button size="sm" variant="ghost" disabled={busy} onClick={() => onToggle(false)} aria-label={`Undo: mark step ${n} not done`}>
+            Undo
+          </Button>
+        ) : (
+          <Button size="sm" variant={state === "now" ? "default" : "ghost"} icon="check" disabled={busy} onClick={() => onToggle(true)} aria-label={`Mark step ${n} done: ${step.title}`}>
+            Mark done
+          </Button>
+        )}
+      </div>
     </li>
   );
 }
@@ -92,7 +104,7 @@ export function TrackSection({ track, plan, hideHeading }: { track: PlanTrackSum
   const steps = plan.steps.filter((s) => s.track === track.track);
   const now = currentId(steps);
   const name = TRACK_LABEL[track.track] ?? track.track;
-  const today = dayString(new Date());
+  const today = studyToday();
   const t = insights.data?.tracks.find((x) => x.track === track.track);
   const last = steps.length > 0 ? splitFinishBy(steps[steps.length - 1]!.notes).finishBy : null;
   return (
@@ -117,7 +129,7 @@ export function TrackSection({ track, plan, hideHeading }: { track: PlanTrackSum
             spent={s.id === now && t?.currentStep === s.title ? t.currentSpent : 0}
             today={today}
             busy={busy}
-            onToggle={(d) => void run(() => api.setPlanStepStatus(s.id, d ? "done" : "todo"))}
+            onToggle={(d) => void run(() => api.setPlanStepStatus(s.id, d ? "done" : "todo"), d ? `Marked done: ${s.title}` : `Back on your plan: ${s.title}`)}
           />
         ))}
       </ol>

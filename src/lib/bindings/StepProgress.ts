@@ -7,5 +7,15 @@ export type StepProgress = { taskId: string,
 stepMinutes: number | null, 
 /**
  * Finished focus time plus minutes entered on completed tasks; a running session is not included.
+ * Includes `credit_minutes`.
  */
-loggedMinutes: number, nextTitle: string | null, };
+loggedMinutes: number, 
+/**
+ * Extra minutes from the card that finished the previous step, counted toward this one.
+ */
+creditMinutes: number, nextTitle: string | null, 
+/**
+ * Earlier finished sessions (tasks) on this step, and the evidence written on the latest one, so the
+ * Claude prompt can carry on where the last session stopped (owner feedback 2026-12-11).
+ */
+earlierSessions: number, lastEvidence: string | null, lastOn: string | null, };

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useApp } from "../../app/nav";
 import { Button } from "../../components/Button";
 import { Confirm } from "../../components/Dialog";
+import { MoreMenu } from "../../components/Display";
 import { api } from "../../lib/api";
 import { clock, minutes } from "../../lib/format";
 import { stepInfo } from "../../lib/steps";
@@ -120,17 +121,31 @@ export function FocusBar() {
             Resume
           </Button>
         )}
-        <Button size="sm" disabled={busy} onClick={() => run(() => api.stopFocus(), "Stopped. The time is kept and the task stays open.")}>
-          Stop
-        </Button>
+        <span className="focus-wide">
+          <Button size="sm" disabled={busy} onClick={() => run(() => api.stopFocus(), "Stopped. The time is kept and the task stays open.")}>
+            Stop
+          </Button>
+        </span>
         {task && (
           <Button size="sm" variant="primary" icon="check" onClick={() => complete(task)}>
             Complete
           </Button>
         )}
-        <Button size="sm" variant="ghost" onClick={() => setConfirmAbandon(true)}>
-          Abandon
-        </Button>
+        <span className="focus-wide">
+          <Button size="sm" variant="ghost" onClick={() => setConfirmAbandon(true)}>
+            Abandon
+          </Button>
+        </span>
+        {/* Narrow windows keep the task name readable: Stop and Abandon move into a menu (audit 2026-12-09). */}
+        <span className="focus-narrow">
+          <MoreMenu
+            label="More session actions"
+            items={[
+              { label: "Stop (keep the time)", onSelect: () => void run(() => api.stopFocus(), "Stopped. The time is kept and the task stays open.") },
+              { label: "Abandon…", danger: true, separatorBefore: true, onSelect: () => setConfirmAbandon(true) },
+            ]}
+          />
+        </span>
       </div>
       {confirmAbandon && (
         <Confirm

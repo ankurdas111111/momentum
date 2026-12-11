@@ -2,6 +2,7 @@
 import type { Achievement } from "./Achievement";
 import type { ActiveSession } from "./ActiveSession";
 import type { DayStat } from "./DayStat";
+import type { MenuCard } from "./MenuCard";
 import type { MilestoneProgress } from "./MilestoneProgress";
 import type { Slot } from "./Slot";
 import type { StepProgress } from "./StepProgress";
@@ -18,6 +19,22 @@ dsaDue: number, itemsDue: number, currentSlot: Slot, returningAfterBreak: boolea
  * A Normal day with one extra plan task added (the "High" choice).
  */
 highDay: boolean, 
+/**
+ * A rest day (sick or worn out, or the weekly day off): no tasks, the streak holds.
+ */
+restDay: boolean, 
+/**
+ * The rest day is the weekly day off (not chosen today).
+ */
+dayOff: boolean, 
+/**
+ * "menu" or "schedule" (see Preferences::plan_style).
+ */
+planStyle: string, 
+/**
+ * Menu mode: one card per study lane with its current plan step, to pick from when sitting down.
+ */
+menu: Array<MenuCard>, 
 /**
  * Open plan-step tasks: how much of the step is already done (earlier days included).
  */

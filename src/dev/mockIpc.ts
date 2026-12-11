@@ -33,6 +33,58 @@ if (won) {
   if (progress) progress.overtimeToday = won === "high" ? 25 : 0;
 }
 
+// Preview a rest day: ?rest=1 (no tasks, streak held).
+if (typeof location !== "undefined" && new URLSearchParams(location.search).has("rest")) {
+  const today = f.get_today as Record<string, unknown>;
+  Object.assign(today, { tasks: [], restDay: true, mode: "minimum", capacityMinutes: 0, plannedMinutes: 0, completedMinutes: 0, nextTaskId: null, activeSession: null });
+}
+
+// Preview the weekly day off: ?off=1. The weekly check-in banner: ?checkin=1. Sample readiness ratings: ?ready=1.
+if (typeof location !== "undefined") {
+  const q = new URLSearchParams(location.search);
+  if (q.has("off")) {
+    Object.assign(f.get_today as Record<string, unknown>, { tasks: [], restDay: true, dayOff: true, mode: "minimum", capacityMinutes: 0, plannedMinutes: 0, completedMinutes: 0, nextTaskId: null, activeSession: null });
+  }
+  const r = f.get_readiness as { checkinDue: boolean; weakest: string | null; areas: { key: string; score: number | null; previous: number | null; ratedOn: string | null }[] };
+  if (q.has("checkin")) r.checkinDue = true;
+  if (q.has("ready")) {
+    const scores: Record<string, [number, number | null]> = { dsa: [4, 3], java: [3, 3], lld: [2, 2], spring: [2, null], backend: [3, 2], hld: [1, null], stories: [4, 3] };
+    r.areas.forEach((a) => {
+      const s = scores[a.key];
+      if (s) Object.assign(a, { score: s[0], previous: s[1], ratedOn: "2026-12-12" });
+    });
+    r.weakest = "hld";
+  }
+}
+
+// Preview Today as a study menu: ?menu=1 (decision 0001).
+if (typeof location !== "undefined" && new URLSearchParams(location.search).has("menu")) {
+  const today = f.get_today as Record<string, unknown> & { tasks: { slot: string; status: string }[] };
+  Object.assign(today, {
+    planStyle: "menu",
+    activeSession: null,
+    capacityMinutes: 120,
+    completedMinutes: 45,
+    tasks: today.tasks.filter((t) => t.slot === "night").slice(0, 1).map((t) => ({ ...t, status: "todo" })),
+    menu: [
+      { track: "dsa", label: "DSA", category: "dsa", stepId: "s1", stepTitle: "Revise two pointers and sliding window", notes: "Finish by Fri 18 Dec. 3Sum, container with most water, trapping rain water, longest substring without repeats.", minutes7d: 120, daysSince: 1, suggested: false, openTaskId: null },
+      { track: "java", label: "Java", category: "java", stepId: "s2", stepTitle: "Interfaces, abstract classes, polymorphism and composition", notes: "PaymentMethod with UPI and card implementations, passed into CheckoutService through its constructor.", minutes7d: 45, daysSince: 0, suggested: false, openTaskId: "t1" },
+      { track: "backend", label: "Backend", category: "backend", stepId: "s3", stepTitle: "Schema design for payments: keys, constraints, normalisation, money as integers", notes: "Merchants, wallets, transactions and ledger entries with primary, foreign, unique and check constraints; amounts in paise.", minutes7d: 0, daysSince: 4, suggested: true, openTaskId: null },
+    ],
+  });
+}
+
+// Preview carried-over step time on the first open card: ?carry=1.
+if (typeof location !== "undefined" && new URLSearchParams(location.search).has("carry")) {
+  const today = f.get_today as { activeSession: { taskId: string } | null; stepProgress?: { taskId: string; loggedMinutes: number; creditMinutes: number; stepMinutes: number | null }[] };
+  const p = today.stepProgress?.find((x) => x.taskId !== today.activeSession?.taskId);
+  if (p) {
+    p.creditMinutes = 12;
+    p.loggedMinutes = 12;
+    p.stepMinutes = 90;
+  }
+}
+
 const appInfo = {
   version: "0.1.0",
   platform: "macos",

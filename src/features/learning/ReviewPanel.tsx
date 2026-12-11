@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Button } from "../../components/Button";
 import { Rating } from "../../components/Form";
 import { api } from "../../lib/api";
-import { dayString, relativeDay, shortDate } from "../../lib/format";
+import { relativeDay, shortDate, studyToday } from "../../lib/format";
 import { useAction } from "../../lib/store";
 import type { LearningItem } from "../../lib/types";
 
@@ -10,7 +10,7 @@ import type { LearningItem } from "../../lib/types";
 export function ReviewPanel({ item, onReviewed }: { item: LearningItem; onReviewed: (item: LearningItem) => void }) {
   const { run, busy } = useAction();
   const [confidence, setConfidence] = useState(item.confidence ?? 3);
-  const today = dayString(new Date());
+  const today = studyToday();
   const next = item.nextReviewOn;
 
   return (

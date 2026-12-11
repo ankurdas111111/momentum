@@ -31,8 +31,39 @@ pub fn load(conn: &Connection) -> AppResult<Preferences> {
         // Owner asked for text 2px bigger by default (2026-12-07).
         text_bump: get_or(conn, "textBump", 2)?,
         font: get_or(conn, "font", "system".to_string())?,
+        day_end: day_end(conn)?,
+        off_day: get_or(conn, "offDay", "sun".to_string())?,
+        plan_style: plan_style(conn)?,
         sync: get(conn, "sync")?,
     })
+}
+
+/// "HH:MM" when the study day ends; also updates the process-wide day boundary.
+pub fn day_end(conn: &Connection) -> AppResult<String> {
+    let v: String = get_or(conn, "dayEnd", "05:00".to_string())?;
+    if let Some(m) = parse_hhmm(&v).filter(|m| *m <= 6 * 60) {
+        crate::util::set_day_end(m as i64);
+    }
+    Ok(v)
+}
+
+fn weekday_of(s: &str) -> Option<chrono::Weekday> {
+    s.parse::<chrono::Weekday>().ok()
+}
+
+/// "menu" (pick a track when you sit down) or "schedule" (fixed cards per block). Decision 0001: menu by default.
+pub fn plan_style(conn: &Connection) -> AppResult<String> {
+    get_or(conn, "planStyle", "menu".to_string())
+}
+
+pub fn is_menu(conn: &Connection) -> AppResult<bool> {
+    Ok(plan_style(conn)? == "menu")
+}
+
+/// The weekly day off, if one is set.
+pub fn off_weekday(conn: &Connection) -> AppResult<Option<chrono::Weekday>> {
+    let v: String = get_or(conn, "offDay", "sun".to_string())?;
+    Ok(weekday_of(&v))
 }
 
 /// For preferences added after the first release: a missing key means the default.
@@ -54,6 +85,12 @@ pub fn save(conn: &Connection, p: &Preferences) -> AppResult<()> {
     set(conn, "celebrations", &p.celebrations)?;
     set(conn, "textBump", &p.text_bump)?;
     set(conn, "font", &p.font)?;
+    set(conn, "dayEnd", &p.day_end)?;
+    set(conn, "offDay", &p.off_day)?;
+    set(conn, "planStyle", &p.plan_style)?;
+    if let Some(m) = parse_hhmm(&p.day_end) {
+        crate::util::set_day_end(m as i64);
+    }
     let mut sync = p.sync.clone();
     sync.url = sync.url.trim().trim_end_matches('/').to_string();
     sync.publishable_key = sync.publishable_key.trim().to_string();
@@ -63,16 +100,25 @@ pub fn save(conn: &Connection, p: &Preferences) -> AppResult<()> {
 pub fn validate(p: &Preferences) -> AppResult<()> {
     let c = &p.capacity;
     if !(10..=600).contains(&c.reduced) || !(5..=240).contains(&c.minimum) || c.minimum > c.reduced {
-        return invalid("A Low day must be 10-600 minutes, the minimum 5-240 and not above a Low day.");
+        return invalid("A Light day must be 10-600 minutes, the minimum 5-240 and not above a Light day.");
     }
     if !(c.reduced..=720).contains(&c.normal) {
-        return invalid("A Normal day must be at least a Low day and at most 720 minutes.");
+        return invalid("A Steady day must be at least a Light day and at most 720 minutes.");
     }
     if ![-1, 0, 2, 4].contains(&p.text_bump) {
         return invalid("Text size must be Smaller, Default, Large or Larger.");
     }
     if !["system", "rounded", "serif"].contains(&p.font.as_str()) {
         return invalid("Font must be System, Rounded or Serif.");
+    }
+    if !parse_hhmm(&p.day_end).is_some_and(|m| m <= 6 * 60) {
+        return invalid("Your day can end between 00:00 and 06:00.");
+    }
+    if !["menu", "schedule"].contains(&p.plan_style.as_str()) {
+        return invalid("Today can be a menu or a fixed schedule.");
+    }
+    if !p.off_day.is_empty() && weekday_of(&p.off_day).is_none() {
+        return invalid("Choose a weekday or no day off.");
     }
     let r = &p.reminders;
     for (label, t) in [
@@ -136,13 +182,39 @@ pub fn upgrade_default_blocks(tx: &Transaction) -> AppResult<bool> {
     if !is_old_default {
         return Ok(false);
     }
+    // Same slot and category first (for every block), then an unused block of the slot takes the new
+    // category, else a new block is added (the new template can have more blocks than the old one).
+    let mut chosen: Vec<Option<String>> = vec![None; DEFAULT_BLOCKS.len()];
+    for (i, (slot, cat, _, _)) in DEFAULT_BLOCKS.iter().enumerate() {
+        chosen[i] = live
+            .iter()
+            .find(|b| b.slot.as_str() == *slot && b.category == *cat && !chosen.contains(&Some(b.id.clone())))
+            .map(|b| b.id.clone());
+    }
+    for (i, (slot, _, _, _)) in DEFAULT_BLOCKS.iter().enumerate() {
+        if chosen[i].is_none() {
+            chosen[i] = live
+                .iter()
+                .find(|b| b.slot.as_str() == *slot && !chosen.contains(&Some(b.id.clone())))
+                .map(|b| b.id.clone());
+        }
+    }
     let mut kept = Vec::new();
-    for (i, (slot, cat, title, min)) in DEFAULT_BLOCKS.iter().enumerate() {
-        let Some(b) = live.iter().find(|b| b.slot.as_str() == *slot && b.category == *cat && !kept.contains(&b.id)) else {
-            return Ok(false);
+    for (i, ((slot, cat, title, min), id)) in DEFAULT_BLOCKS.iter().zip(chosen).enumerate() {
+        let id = match id {
+            Some(id) => {
+                store::update(tx, "schedule_blocks", &id, fields! {"category" => *cat, "title" => *title, "minutes" => *min, "ord" => i as i32})?;
+                id
+            }
+            None => {
+                let id = new_id();
+                store::insert(tx, "schedule_blocks", &id, fields! {
+                    "slot" => *slot, "category" => *cat, "title" => *title, "minutes" => *min, "ord" => i as i32
+                })?;
+                id
+            }
         };
-        store::update(tx, "schedule_blocks", &b.id, fields! {"title" => *title, "minutes" => *min, "ord" => i as i32})?;
-        kept.push(b.id.clone());
+        kept.push(id);
     }
     for b in live.iter().filter(|b| !kept.contains(&b.id)) {
         store::soft_delete(tx, "schedule_blocks", &b.id)?;
@@ -150,8 +222,21 @@ pub fn upgrade_default_blocks(tx: &Transaction) -> AppResult<bool> {
     Ok(true)
 }
 
+/// Moves an untouched earlier default day size (Normal 150 min, Low 60, minimum 25) to the current default
+/// Normal (2 h). A capacity the user changed is left alone.
+pub fn upgrade_default_capacity(tx: &Transaction) -> AppResult<bool> {
+    use crate::db::seed::{DEFAULT_NORMAL_MINUTES, PREVIOUS_NORMAL_MINUTES};
+    let mut c = capacity(tx)?;
+    if !(c.normal == PREVIOUS_NORMAL_MINUTES && c.reduced == 60 && c.minimum == 25) {
+        return Ok(false);
+    }
+    c.normal = DEFAULT_NORMAL_MINUTES;
+    set(tx, "capacity", &c)?;
+    Ok(true)
+}
+
 pub const BLOCK_CATEGORIES: &[&str] =
-    &["java", "dsa", "lld", "focus", "spring", "backend", "capstone", "interview", "review"];
+    &["java", "dsa", "lld", "focus", "alternate", "spring", "backend", "capstone", "interview", "review", "applications"];
 
 pub fn save_block(tx: &Transaction, b: &ScheduleBlockInput) -> AppResult<String> {
     if b.slot == Slot::Any {
@@ -258,8 +343,9 @@ mod tests {
         let db = Db::open_in_memory().unwrap();
         let p = db.read(load).unwrap();
         assert_eq!(p.capacity.minimum, 25);
+        assert_eq!(p.day_end, "05:00", "the day ends at 5 AM by default");
         assert_eq!((p.text_bump, p.font.as_str()), (2, "system"));
-        assert_eq!(db.read(|c| capacity_for(c, StudyMode::Full)).unwrap(), 150);
+        assert_eq!(db.read(|c| capacity_for(c, StudyMode::Full)).unwrap(), 120);
         assert_eq!(db.read(|c| capacity_for(c, StudyMode::Reduced)).unwrap(), 60);
         db.read(|c| save(c, &p)).unwrap();
     }
@@ -280,5 +366,16 @@ mod tests {
         assert!(db.read(|c| save(c, &p)).is_err());
         p.sync.url = "http://localhost:54321".into();
         assert!(db.read(|c| save(c, &p)).is_ok(), "a real local Supabase");
+    }
+
+    #[test]
+    fn an_untouched_old_day_size_becomes_two_hours_and_a_custom_one_stays() {
+        let db = Db::open_in_memory().unwrap();
+        db.tx(|tx| set(tx, "capacity", &Capacity { reduced: 60, minimum: 25, normal: 150 })).unwrap();
+        assert!(db.tx(upgrade_default_capacity).unwrap());
+        assert_eq!(db.read(capacity).unwrap().normal, 120);
+        db.tx(|tx| set(tx, "capacity", &Capacity { reduced: 60, minimum: 25, normal: 180 })).unwrap();
+        assert!(!db.tx(upgrade_default_capacity).unwrap(), "a custom Normal day is left alone");
+        assert_eq!(db.read(capacity).unwrap().normal, 180);
     }
 }

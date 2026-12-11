@@ -1,7 +1,7 @@
 {
   "get_analytics": {
-    "activeDays": 10,
-    "completedMinutes": 1365,
+    "activeDays": 8,
+    "completedMinutes": 900,
     "days": [
       {
         "capacityMinutes": null,
@@ -139,61 +139,61 @@
         "mode": null
       },
       {
-        "capacityMinutes": 150,
+        "capacityMinutes": 120,
         "date": "2026-11-27",
         "isFuture": false,
         "isToday": false,
         "metMinimum": true,
-        "minutes": 105,
+        "minutes": 90,
         "mode": "full"
       },
       {
-        "capacityMinutes": 150,
+        "capacityMinutes": 120,
         "date": "2026-11-28",
         "isFuture": false,
         "isToday": false,
         "metMinimum": true,
-        "minutes": 150,
+        "minutes": 120,
         "mode": "full"
       },
       {
-        "capacityMinutes": 150,
+        "capacityMinutes": 0,
         "date": "2026-11-29",
         "isFuture": false,
         "isToday": false,
-        "metMinimum": true,
-        "minutes": 150,
+        "metMinimum": false,
+        "minutes": 0,
         "mode": "full"
       },
       {
-        "capacityMinutes": 150,
+        "capacityMinutes": 120,
         "date": "2026-11-30",
         "isFuture": false,
         "isToday": false,
         "metMinimum": true,
-        "minutes": 105,
+        "minutes": 90,
         "mode": "full"
       },
       {
-        "capacityMinutes": 150,
+        "capacityMinutes": 120,
         "date": "2026-12-01",
         "isFuture": false,
         "isToday": false,
         "metMinimum": true,
-        "minutes": 150,
+        "minutes": 120,
         "mode": "full"
       },
       {
-        "capacityMinutes": 150,
+        "capacityMinutes": 120,
         "date": "2026-12-02",
         "isFuture": false,
         "isToday": false,
         "metMinimum": true,
-        "minutes": 150,
+        "minutes": 120,
         "mode": "full"
       },
       {
-        "capacityMinutes": 150,
+        "capacityMinutes": 120,
         "date": "2026-12-03",
         "isFuture": false,
         "isToday": false,
@@ -202,7 +202,7 @@
         "mode": "full"
       },
       {
-        "capacityMinutes": 150,
+        "capacityMinutes": 120,
         "date": "2026-12-04",
         "isFuture": false,
         "isToday": false,
@@ -211,43 +211,43 @@
         "mode": "full"
       },
       {
-        "capacityMinutes": 150,
+        "capacityMinutes": 120,
         "date": "2026-12-05",
         "isFuture": false,
         "isToday": false,
         "metMinimum": true,
-        "minutes": 150,
+        "minutes": 120,
         "mode": "full"
       },
       {
-        "capacityMinutes": 150,
+        "capacityMinutes": 0,
         "date": "2026-12-06",
         "isFuture": false,
         "isToday": false,
-        "metMinimum": true,
-        "minutes": 105,
+        "metMinimum": false,
+        "minutes": 0,
         "mode": "full"
       },
       {
-        "capacityMinutes": 150,
+        "capacityMinutes": 120,
         "date": "2026-12-07",
         "isFuture": false,
         "isToday": false,
         "metMinimum": true,
-        "minutes": 150,
+        "minutes": 120,
         "mode": "full"
       },
       {
-        "capacityMinutes": 150,
+        "capacityMinutes": 120,
         "date": "2026-12-08",
         "isFuture": false,
         "isToday": false,
         "metMinimum": true,
-        "minutes": 150,
+        "minutes": 120,
         "mode": "full"
       },
       {
-        "capacityMinutes": 150,
+        "capacityMinutes": 120,
         "date": "2026-12-09",
         "isFuture": false,
         "isToday": true,
@@ -474,7 +474,7 @@
     ],
     "independentAttempts": 11,
     "missedDays": 2,
-    "plannedMinutes": 1800,
+    "plannedMinutes": 1320,
     "readiness": [
       {
         "area": "DSA (C++)",
@@ -545,180 +545,183 @@
     "recoveries": 1,
     "revisionBacklog": 22,
     "sessionsAbandoned": 0,
-    "sessionsCompleted": 27,
+    "sessionsCompleted": 22,
     "trackDays": [
       {
         "date": "2026-11-27",
         "minutes": 30,
-        "track": "dsa"
+        "track": "backend"
       },
       {
         "date": "2026-11-27",
-        "minutes": 75,
-        "track": "java"
-      },
-      {
-        "date": "2026-11-28",
-        "minutes": 75,
+        "minutes": 60,
         "track": "dsa"
       },
       {
         "date": "2026-11-28",
-        "minutes": 75,
+        "minutes": 30,
+        "track": "backend"
+      },
+      {
+        "date": "2026-11-28",
+        "minutes": 60,
         "track": "java"
       },
       {
-        "date": "2026-11-29",
-        "minutes": 75,
-        "track": "dsa"
-      },
-      {
-        "date": "2026-11-29",
-        "minutes": 75,
-        "track": "java"
+        "date": "2026-11-28",
+        "minutes": 30,
+        "track": "other"
       },
       {
         "date": "2026-11-30",
         "minutes": 30,
-        "track": "dsa"
+        "track": "backend"
       },
       {
         "date": "2026-11-30",
-        "minutes": 75,
+        "minutes": 60,
         "track": "java"
       },
       {
         "date": "2026-12-01",
-        "minutes": 75,
-        "track": "dsa"
-      },
-      {
-        "date": "2026-12-01",
-        "minutes": 75,
-        "track": "java"
-      },
-      {
-        "date": "2026-12-02",
-        "minutes": 75,
-        "track": "dsa"
-      },
-      {
-        "date": "2026-12-02",
-        "minutes": 75,
-        "track": "java"
-      },
-      {
-        "date": "2026-12-05",
-        "minutes": 75,
-        "track": "dsa"
-      },
-      {
-        "date": "2026-12-05",
-        "minutes": 75,
-        "track": "java"
-      },
-      {
-        "date": "2026-12-06",
         "minutes": 30,
+        "track": "backend"
+      },
+      {
+        "date": "2026-12-01",
+        "minutes": 60,
         "track": "dsa"
       },
       {
-        "date": "2026-12-06",
-        "minutes": 75,
+        "date": "2026-12-01",
+        "minutes": 30,
+        "track": "other"
+      },
+      {
+        "date": "2026-12-02",
+        "minutes": 30,
+        "track": "backend"
+      },
+      {
+        "date": "2026-12-02",
+        "minutes": 60,
         "track": "java"
       },
       {
+        "date": "2026-12-02",
+        "minutes": 30,
+        "track": "other"
+      },
+      {
+        "date": "2026-12-05",
+        "minutes": 30,
+        "track": "backend"
+      },
+      {
+        "date": "2026-12-05",
+        "minutes": 60,
+        "track": "dsa"
+      },
+      {
+        "date": "2026-12-05",
+        "minutes": 30,
+        "track": "other"
+      },
+      {
         "date": "2026-12-07",
-        "minutes": 75,
+        "minutes": 30,
+        "track": "backend"
+      },
+      {
+        "date": "2026-12-07",
+        "minutes": 60,
         "track": "dsa"
       },
       {
         "date": "2026-12-07",
-        "minutes": 75,
+        "minutes": 30,
+        "track": "other"
+      },
+      {
+        "date": "2026-12-08",
+        "minutes": 90,
         "track": "java"
       },
       {
         "date": "2026-12-08",
-        "minutes": 75,
-        "track": "dsa"
-      },
-      {
-        "date": "2026-12-08",
-        "minutes": 75,
-        "track": "java"
+        "minutes": 30,
+        "track": "other"
       }
     ],
     "tracks": [
       {
         "concerns": [
-          "Finished steps took 2.1× their estimate (11 h 15 min against 5 h 15 min planned).",
-          "\"Exceptions: checked vs unchecked, custom hierarchy\" has taken 1 h 15 min so far against 45 min estimated."
+          "\"Interfaces, abstract classes and polymorphism\" has taken 4 h 30 min so far against 1 h 30 min estimated."
         ],
-        "currentEstimate": 45,
-        "currentSpent": 75,
-        "currentStep": "Exceptions: checked vs unchecked, custom hierarchy",
+        "currentEstimate": 90,
+        "currentSpent": 270,
+        "currentStep": "Interfaces, abstract classes and polymorphism",
         "daysSince": 1,
-        "donePlanMinutes": 315,
-        "estimateRatio": 2.142857142857143,
+        "donePlanMinutes": 60,
+        "estimateRatio": null,
         "label": "Java",
         "lastStudied": "2026-12-08",
-        "measuredEstimate": 315,
-        "measuredSpent": 675,
-        "measuredSteps": 5,
-        "next": "Split \"Exceptions: checked vs unchecked, custom hierarchy\" into a smaller piece for the next session, or tick it in My plan if it's good enough.",
-        "planMinutes": 825,
-        "plannedInRange": 750,
-        "stepsDone": 5,
-        "stepsDoneInRange": 5,
-        "stepsTotal": 13,
+        "measuredEstimate": 0,
+        "measuredSpent": 0,
+        "measuredSteps": 0,
+        "next": "Split \"Interfaces, abstract classes and polymorphism\" into a smaller piece for the next session, or tick it in My plan if it's good enough.",
+        "planMinutes": 1065,
+        "plannedInRange": 270,
+        "stepsDone": 1,
+        "stepsDoneInRange": 1,
+        "stepsTotal": 11,
         "strengths": [
-          "Studied 12 h 30 min of 12 h 30 min planned in the last 28 days.",
-          "Finished 5 steps in the last 28 days."
+          "Studied 4 h 30 min of 4 h 30 min planned in the last 28 days."
         ],
-        "studiedInRange": 750,
-        "studiedMinutes": 750,
-        "tasksDone": 10,
-        "tasksPlanned": 10,
+        "studiedInRange": 270,
+        "studiedMinutes": 270,
+        "tasksDone": 5,
+        "tasksPlanned": 5,
         "tasksSkipped": 0,
         "track": "java",
         "verdict": "weak"
       },
       {
         "concerns": [],
-        "currentEstimate": 360,
-        "currentSpent": 150,
-        "currentStep": "Binary search: on arrays, on the answer, on 2D",
-        "daysSince": 1,
-        "donePlanMinutes": 630,
-        "estimateRatio": 0.7380952380952381,
+        "currentEstimate": 720,
+        "currentSpent": 180,
+        "currentStep": "Striver A2Z step 4: binary search",
+        "daysSince": 2,
+        "donePlanMinutes": 1740,
+        "estimateRatio": 0.06666666666666667,
         "label": "DSA",
-        "lastStudied": "2026-12-08",
-        "measuredEstimate": 630,
-        "measuredSpent": 465,
-        "measuredSteps": 3,
-        "next": "Keep the rhythm. Next up: \"Binary search: on arrays, on the answer, on 2D\".",
-        "planMinutes": 4770,
-        "plannedInRange": 750,
+        "lastStudied": "2026-12-07",
+        "measuredEstimate": 900,
+        "measuredSpent": 60,
+        "measuredSteps": 1,
+        "next": "Keep the rhythm. Next up: \"Striver A2Z step 4: binary search\".",
+        "planMinutes": 11280,
+        "plannedInRange": 240,
         "stepsDone": 3,
         "stepsDoneInRange": 3,
         "stepsTotal": 18,
         "strengths": [
-          "Finishing steps faster than estimated (0.7× the planned time).",
+          "Studied 4 h of 4 h planned in the last 28 days.",
           "Finished 3 steps in the last 28 days."
         ],
-        "studiedInRange": 615,
-        "studiedMinutes": 615,
-        "tasksDone": 17,
-        "tasksPlanned": 20,
+        "studiedInRange": 240,
+        "studiedMinutes": 240,
+        "tasksDone": 4,
+        "tasksPlanned": 4,
         "tasksSkipped": 0,
         "track": "dsa",
         "verdict": "strong"
       },
       {
         "concerns": [],
-        "currentEstimate": 75,
+        "currentEstimate": 60,
         "currentSpent": 0,
-        "currentStep": "LLD (Low-Level Design) approach and SOLID with concrete refactors",
+        "currentStep": "Parking Lot: requirements and class diagram",
         "daysSince": null,
         "donePlanMinutes": 0,
         "estimateRatio": null,
@@ -728,11 +731,11 @@
         "measuredSpent": 0,
         "measuredSteps": 0,
         "next": "Starts once your plan reaches it. Nothing to do yet.",
-        "planMinutes": 1365,
+        "planMinutes": 1050,
         "plannedInRange": 0,
         "stepsDone": 0,
         "stepsDoneInRange": 0,
-        "stepsTotal": 13,
+        "stepsTotal": 8,
         "strengths": [],
         "studiedInRange": 0,
         "studiedMinutes": 0,
@@ -744,9 +747,9 @@
       },
       {
         "concerns": [],
-        "currentEstimate": 60,
+        "currentEstimate": 90,
         "currentSpent": 0,
-        "currentStep": "Spring Boot fundamentals: IoC (Inversion of Control), beans, ApplicationContext, auto-configuration",
+        "currentStep": "Spring Boot fundamentals: beans, context, auto-configuration",
         "daysSince": null,
         "donePlanMinutes": 0,
         "estimateRatio": null,
@@ -756,11 +759,11 @@
         "measuredSpent": 0,
         "measuredSteps": 0,
         "next": "Starts once your plan reaches it. Nothing to do yet.",
-        "planMinutes": 960,
+        "planMinutes": 1050,
         "plannedInRange": 0,
         "stepsDone": 0,
         "stepsDoneInRange": 0,
-        "stepsTotal": 12,
+        "stepsTotal": 9,
         "strengths": [],
         "studiedInRange": 0,
         "studiedMinutes": 0,
@@ -772,37 +775,69 @@
       },
       {
         "concerns": [],
-        "currentEstimate": 165,
+        "currentEstimate": null,
         "currentSpent": 0,
-        "currentStep": "SQL: joins, GROUP BY/HAVING, window functions, CTEs (Common Table Expressions)",
+        "currentStep": null,
+        "daysSince": 2,
+        "donePlanMinutes": 750,
+        "estimateRatio": 0.28,
+        "label": "Backend",
+        "lastStudied": "2026-12-07",
+        "measuredEstimate": 750,
+        "measuredSpent": 210,
+        "measuredSteps": 7,
+        "next": "All steps done. Revisit it with interview questions closer to the target date.",
+        "planMinutes": 750,
+        "plannedInRange": 210,
+        "stepsDone": 7,
+        "stepsDoneInRange": 7,
+        "stepsTotal": 7,
+        "strengths": [
+          "Finishing steps faster than estimated (0.3× the planned time).",
+          "Studied 3 h 30 min of 3 h 30 min planned in the last 28 days.",
+          "Finished 7 steps in the last 28 days."
+        ],
+        "studiedInRange": 210,
+        "studiedMinutes": 210,
+        "tasksDone": 7,
+        "tasksPlanned": 7,
+        "tasksSkipped": 0,
+        "track": "backend",
+        "verdict": "finished"
+      },
+      {
+        "concerns": [],
+        "currentEstimate": 60,
+        "currentSpent": 0,
+        "currentStep": "Write the project's requirements and API list",
         "daysSince": null,
         "donePlanMinutes": 0,
         "estimateRatio": null,
-        "label": "Backend",
+        "label": "Capstone",
         "lastStudied": null,
         "measuredEstimate": 0,
         "measuredSpent": 0,
         "measuredSteps": 0,
         "next": "Starts once your plan reaches it. Nothing to do yet.",
-        "planMinutes": 945,
+        "planMinutes": 1500,
         "plannedInRange": 0,
         "stepsDone": 0,
         "stepsDoneInRange": 0,
-        "stepsTotal": 13,
+        "stepsTotal": 9,
         "strengths": [],
         "studiedInRange": 0,
         "studiedMinutes": 0,
         "tasksDone": 0,
         "tasksPlanned": 0,
         "tasksSkipped": 0,
-        "track": "backend",
+        "track": "capstone",
         "verdict": "not_started"
       },
       {
         "concerns": [],
-        "currentEstimate": 90,
+        "currentEstimate": 60,
         "currentSpent": 0,
-        "currentStep": "Resume and project stories from your PSE (Product Support Engineer) work",
+        "currentStep": "Two unseen DSA mediums in 45 minutes, thinking aloud",
         "daysSince": null,
         "donePlanMinutes": 0,
         "estimateRatio": null,
@@ -812,11 +847,11 @@
         "measuredSpent": 0,
         "measuredSteps": 0,
         "next": "Starts once your plan reaches it. Nothing to do yet.",
-        "planMinutes": 690,
+        "planMinutes": 315,
         "plannedInRange": 0,
         "stepsDone": 0,
         "stepsDoneInRange": 0,
-        "stepsTotal": 9,
+        "stepsTotal": 5,
         "strengths": [],
         "studiedInRange": 0,
         "studiedMinutes": 0,
@@ -976,7 +1011,7 @@
         "attempts": 0,
         "confidence": null,
         "difficulty": "medium",
-        "id": "01a250bb-718d-743f-8e0b-988f25988dcd",
+        "id": "01a266ce-cf89-7725-833d-55f18a9b93d5",
         "keyInsight": "",
         "lastAttemptedOn": null,
         "mastery": 0,
@@ -994,7 +1029,7 @@
         "attempts": 2,
         "confidence": 5,
         "difficulty": "easy",
-        "id": "01a250bb-7189-768c-9423-bdbabfd14a7e",
+        "id": "01a266ce-cf86-73c7-98f3-c98d3d602999",
         "keyInsight": "Track what you have seen with a map",
         "lastAttemptedOn": "2026-12-07",
         "mastery": 4,
@@ -1012,7 +1047,7 @@
         "attempts": 2,
         "confidence": 2,
         "difficulty": "medium",
-        "id": "01a250bb-7184-757d-9c94-131b58f02f59",
+        "id": "01a266ce-cf83-7641-b2ac-750d3bb57fc3",
         "keyInsight": "Track what you have seen with a map",
         "lastAttemptedOn": "2026-12-06",
         "mastery": 1,
@@ -1030,7 +1065,7 @@
         "attempts": 1,
         "confidence": 2,
         "difficulty": "medium",
-        "id": "01a250bb-7181-7228-acc2-fb996187996b",
+        "id": "01a266ce-cf81-7791-b46c-753c0df56093",
         "keyInsight": "Track what you have seen with a map",
         "lastAttemptedOn": "2026-12-03",
         "mastery": 3,
@@ -1048,7 +1083,7 @@
         "attempts": 1,
         "confidence": 4,
         "difficulty": "medium",
-        "id": "01a250bb-717f-73cb-a419-4877cf311712",
+        "id": "01a266ce-cf7f-7483-bd9a-9ee6cf4487cf",
         "keyInsight": "Track what you have seen with a map",
         "lastAttemptedOn": "2026-12-01",
         "mastery": 3,
@@ -1066,7 +1101,7 @@
         "attempts": 2,
         "confidence": 3,
         "difficulty": "medium",
-        "id": "01a250bb-717c-7109-8da3-7541e489d7ad",
+        "id": "01a266ce-cf7c-755e-9ede-842270ad241e",
         "keyInsight": "Track what you have seen with a map",
         "lastAttemptedOn": "2026-12-02",
         "mastery": 2,
@@ -1084,7 +1119,7 @@
         "attempts": 2,
         "confidence": 5,
         "difficulty": "easy",
-        "id": "01a250bb-7177-7672-8457-74e5d20b6a72",
+        "id": "01a266ce-cf77-72f2-a252-f218a2cd49a4",
         "keyInsight": "Track what you have seen with a map",
         "lastAttemptedOn": "2026-12-05",
         "mastery": 5,
@@ -1419,730 +1454,650 @@
   "get_my_plan": {
     "steps": [
       {
-        "doneOn": null,
-        "id": "01a250bb-707a-7778-a13c-0731e226f5a5",
-        "minutes": 165,
-        "notes": "Finish by Sat 23 Jan. Write each query by hand before running it; 15+ practice queries.",
-        "ord": 0,
-        "status": "todo",
-        "title": "SQL: joins, GROUP BY/HAVING, window functions, CTEs (Common Table Expressions)",
-        "track": "backend"
-      },
-      {
-        "doneOn": null,
-        "id": "01a250bb-707a-7778-a13c-07326df06cce",
-        "minutes": 60,
-        "notes": "Finish by Mon 25 Jan. Tables for merchants, wallets and transactions; justify every key, constraint and index.",
-        "ord": 1,
-        "status": "todo",
-        "title": "Schema design: normalisation, keys, one-to-many and many-to-many",
-        "track": "backend"
-      },
-      {
-        "doneOn": null,
-        "id": "01a250bb-707a-7778-a13c-07333110541b",
-        "minutes": 60,
-        "notes": "Finish by Mon 25 Jan. Load 100,000 rows and watch a sequential scan turn into an index scan.",
-        "ord": 2,
-        "status": "todo",
-        "title": "Indexes, composite index column order and EXPLAIN ANALYZE",
-        "track": "backend"
-      },
-      {
-        "doneOn": null,
-        "id": "01a250bb-707a-7778-a13c-0734a16e5f0f",
-        "minutes": 120,
-        "notes": "Finish by Wed 27 Jan. Lost-update demo with two psql sessions; SELECT ... FOR UPDATE vs a version column.",
-        "ord": 3,
-        "status": "todo",
-        "title": "Transactions: ACID, isolation levels, anomalies, optimistic vs pessimistic locking",
-        "track": "backend"
-      },
-      {
-        "doneOn": null,
-        "id": "01a250bb-707a-7778-a13c-073558a476e9",
-        "minutes": 45,
-        "notes": "Finish by Thu 28 Jan. Status codes, headers, webhook signature verification and retries; link to your payments support work.",
-        "ord": 4,
-        "status": "todo",
-        "title": "HTTP and REST fundamentals, webhooks",
-        "track": "backend"
-      },
-      {
-        "doneOn": null,
-        "id": "01a250bb-707a-7778-a13c-07360e380d20",
-        "minutes": 45,
-        "notes": "Finish by Thu 28 Jan. Which methods are idempotent, and why retries need idempotency keys.",
-        "ord": 5,
-        "status": "todo",
-        "title": "Idempotency, safe retries, timeouts and exponential backoff",
-        "track": "backend"
-      },
-      {
-        "doneOn": null,
-        "id": "01a250bb-707a-7778-a13c-0737aa05af16",
-        "minutes": 60,
-        "notes": "Finish by Fri 29 Jan. Why a cached balance must never be the source of truth; cache stampede; a simple Redis lock and its limits.",
-        "ord": 6,
-        "status": "todo",
-        "title": "Caching with Redis: cache-aside, TTL, invalidation",
-        "track": "backend"
-      },
-      {
-        "doneOn": null,
-        "id": "01a250bb-707a-7778-a13c-0738f5121ace",
-        "minutes": 90,
-        "notes": "Finish by Sat 30 Jan. SDE-1 depth: understand the trade-offs, don't memorise architectures.",
-        "ord": 7,
-        "status": "todo",
-        "title": "HLD (High-Level Design) basics: load balancing, replication, sharding, CAP theorem",
-        "track": "backend"
-      },
-      {
-        "doneOn": null,
-        "id": "01a250bb-707a-7778-a13c-0739d678dff9",
-        "minutes": 30,
-        "notes": "Finish by Sun 31 Jan. Concepts only: what each term means and when you'd use a queue.",
-        "ord": 8,
-        "status": "todo",
-        "title": "Message queues and Kafka concepts: partitions, consumer groups, at-least-once delivery",
-        "track": "backend"
-      },
-      {
-        "doneOn": null,
-        "id": "01a250bb-707a-7778-a13c-073af54afacb",
-        "minutes": 60,
-        "notes": "Finish by Mon 1 Feb. Requirements, API, data model, failure cases.",
-        "ord": 9,
-        "status": "todo",
-        "title": "HLD worked example: payment links system",
-        "track": "backend"
-      },
-      {
-        "doneOn": null,
-        "id": "01a250bb-707a-7778-a13c-073b5b2487d5",
-        "minutes": 90,
-        "notes": "Finish by Tue 2 Feb. Same structure; time yourself to 45 minutes of talking.",
-        "ord": 10,
-        "status": "todo",
-        "title": "HLD worked example: notification service or URL shortener",
-        "track": "backend"
-      },
-      {
-        "doneOn": null,
-        "id": "01a250bb-707a-7778-a13c-073ca97bab63",
-        "minutes": 60,
-        "notes": "Finish by Wed 3 Feb. Answer each out loud in under 2 minutes; these come up in screening rounds.",
-        "ord": 11,
-        "status": "todo",
-        "title": "CS fundamentals: processes vs threads, deadlock, TCP vs UDP, what happens when you type a URL",
-        "track": "backend"
-      },
-      {
-        "doneOn": null,
-        "id": "01a250bb-707a-7778-a13c-073ded94127f",
-        "minutes": 60,
-        "notes": "Finish by Thu 4 Feb. Indexes, isolation levels, caching, idempotency, REST design. Note any you can't answer cleanly.",
-        "ord": 12,
-        "status": "todo",
-        "title": "Backend interview questions out loud",
-        "track": "backend"
-      },
-      {
         "doneOn": "2026-11-27",
-        "id": "01a250bb-707b-763e-8715-ad49c2584879",
-        "minutes": 90,
-        "notes": "Finish by Tue 8 Dec. Sheet step 1. Only what you are rusty on: vector/map/set/priority_queue, sort with comparators, frequency counting.",
+        "id": "01a266ce-cec0-754e-8c67-2eda11012c6c",
+        "minutes": 120,
+        "notes": "",
         "ord": 0,
         "status": "done",
-        "title": "Basics refresh in C++: STL, complexity, maths, hashing",
-        "track": "dsa"
+        "title": "SQL: joins, window functions, CTEs",
+        "track": "backend"
+      },
+      {
+        "doneOn": "2026-11-28",
+        "id": "01a266ce-cec0-754e-8c67-2edbe5dccd49",
+        "minutes": 120,
+        "notes": "",
+        "ord": 1,
+        "status": "done",
+        "title": "Indexes and EXPLAIN ANALYZE",
+        "track": "backend"
       },
       {
         "doneOn": "2026-11-30",
-        "id": "01a250bb-707b-763e-8715-ad4a29020bd7",
-        "minutes": 90,
-        "notes": "Finish by Wed 9 Dec. Sheet step 2. Write both from a blank file; say their time and space complexity out loud.",
-        "ord": 1,
-        "status": "done",
-        "title": "Sorting: merge sort and quick sort from memory",
-        "track": "dsa"
-      },
-      {
-        "doneOn": "2026-12-06",
-        "id": "01a250bb-707b-763e-8715-ad4b04f39446",
-        "minutes": 450,
-        "notes": "Finish by Tue 15 Dec. Sheet step 3. Easy problems quickly; spend most time on medium. Leave hard ones you can't crack in 40 minutes for revision.",
+        "id": "01a266ce-cec0-754e-8c67-2edcf83e101f",
+        "minutes": 120,
+        "notes": "",
         "ord": 2,
         "status": "done",
-        "title": "Arrays: easy, medium, then hard",
-        "track": "dsa"
+        "title": "Transactions, isolation levels and locking",
+        "track": "backend"
       },
       {
-        "doneOn": null,
-        "id": "01a250bb-707b-763e-8715-ad4cf3308c07",
-        "minutes": 360,
-        "notes": "Finish by Mon 21 Dec. Sheet step 4. 'Binary search on the answer' is the pattern interviews love; don't skip it.",
-        "ord": 3,
-        "status": "doing",
-        "title": "Binary search: on arrays, on the answer, on 2D",
-        "track": "dsa"
-      },
-      {
-        "doneOn": null,
-        "id": "01a250bb-707b-763e-8715-ad4d76f09bff",
-        "minutes": 180,
-        "notes": "Finish by Wed 23 Dec. Sheet steps 5 and 18 (medium only).",
-        "ord": 4,
-        "status": "todo",
-        "title": "Strings: basic and medium",
-        "track": "dsa"
-      },
-      {
-        "doneOn": null,
-        "id": "01a250bb-707b-763e-8715-ad4ee0576cdd",
-        "minutes": 300,
-        "notes": "Finish by Mon 28 Dec. Sheet step 6. Draw pointers on paper before coding; reversal and cycle problems must be automatic.",
-        "ord": 5,
-        "status": "todo",
-        "title": "Linked list: single, double, medium and hard",
-        "track": "dsa"
-      },
-      {
-        "doneOn": null,
-        "id": "01a250bb-707b-763e-8715-ad4f9f87856c",
-        "minutes": 360,
-        "notes": "Finish by Sat 2 Jan. Sheet step 7. Subsets, permutations, combination sum, N-Queens, word search.",
-        "ord": 6,
-        "status": "todo",
-        "title": "Recursion and backtracking",
-        "track": "dsa"
-      },
-      {
-        "doneOn": null,
-        "id": "01a250bb-707b-763e-8715-ad50ab9f93c9",
-        "minutes": 60,
-        "notes": "Finish by Sat 2 Jan. Sheet step 8. Set/clear/toggle, power of two, single number, subsets by bitmask.",
-        "ord": 7,
-        "status": "todo",
-        "title": "Bit manipulation basics",
-        "track": "dsa"
-      },
-      {
-        "doneOn": null,
-        "id": "01a250bb-707b-763e-8715-ad513a3c62ac",
-        "minutes": 300,
-        "notes": "Finish by Thu 7 Jan. Sheet step 9. Next greater element, valid parentheses, min stack, largest rectangle, LRU cache.",
-        "ord": 8,
-        "status": "todo",
-        "title": "Stacks and queues, including monotonic stack",
-        "track": "dsa"
-      },
-      {
-        "doneOn": null,
-        "id": "01a250bb-707b-763e-8715-ad52af6d3ee8",
-        "minutes": 240,
-        "notes": "Finish by Mon 11 Jan. Sheet step 10. Fixed and variable windows; longest substring problems.",
-        "ord": 9,
-        "status": "todo",
-        "title": "Sliding window and two pointers",
-        "track": "dsa"
-      },
-      {
-        "doneOn": null,
-        "id": "01a250bb-707b-763e-8715-ad53db9a5e2b",
-        "minutes": 180,
-        "notes": "Finish by Wed 13 Jan. Sheet step 11. Kth largest, merge k sorted lists, top k frequent, median of a stream.",
-        "ord": 10,
-        "status": "todo",
-        "title": "Heaps",
-        "track": "dsa"
-      },
-      {
-        "doneOn": null,
-        "id": "01a250bb-707b-763e-8715-ad54bd4a345c",
-        "minutes": 150,
-        "notes": "Finish by Fri 15 Jan. Sheet step 12. Intervals, jump game, meetings, minimum platforms.",
-        "ord": 11,
-        "status": "todo",
-        "title": "Greedy",
-        "track": "dsa"
-      },
-      {
-        "doneOn": null,
-        "id": "01a250bb-707b-763e-8715-ad556c9d7a52",
-        "minutes": 420,
-        "notes": "Finish by Thu 21 Jan. Sheet step 13. All traversals iteratively and recursively, views, LCA, diameter, construct from traversals.",
-        "ord": 12,
-        "status": "todo",
-        "title": "Binary trees",
-        "track": "dsa"
-      },
-      {
-        "doneOn": null,
-        "id": "01a250bb-707b-763e-8715-ad56450de243",
-        "minutes": 150,
-        "notes": "Finish by Sat 23 Jan. Sheet step 14. Validate, insert, delete, kth smallest, LCA in BST.",
-        "ord": 13,
-        "status": "todo",
-        "title": "Binary search trees",
-        "track": "dsa"
-      },
-      {
-        "doneOn": null,
-        "id": "01a250bb-707b-763e-8715-ad57e54a92a2",
-        "minutes": 540,
-        "notes": "Finish by Mon 1 Feb. Sheet step 15. Islands, rotten oranges, course schedule, Dijkstra, union-find. Skip the rarest algorithms on the first pass.",
-        "ord": 14,
-        "status": "todo",
-        "title": "Graphs: BFS/DFS, topological sort, Dijkstra, DSU, MST",
-        "track": "dsa"
-      },
-      {
-        "doneOn": null,
-        "id": "01a250bb-707b-763e-8715-ad580dbfab9e",
-        "minutes": 600,
-        "notes": "Finish by Tue 9 Feb. Sheet step 16. Write recursion, then memoise, then tabulate. Climbing stairs to edit distance.",
-        "ord": 15,
-        "status": "todo",
-        "title": "Dynamic programming: 1D, grids, subsequences, strings, stocks, LIS",
-        "track": "dsa"
-      },
-      {
-        "doneOn": null,
-        "id": "01a250bb-707b-763e-8715-ad598e414c30",
-        "minutes": 60,
-        "notes": "Finish by Wed 10 Feb. Sheet step 17. Implement a trie; word search / prefix problems.",
-        "ord": 16,
-        "status": "todo",
-        "title": "Tries",
-        "track": "dsa"
-      },
-      {
-        "doneOn": null,
-        "id": "01a250bb-707b-763e-8715-ad5a45d042d4",
-        "minutes": 240,
-        "notes": "Finish by Sat 13 Feb. Two random mediums in 45 minutes per session, no hints. Re-solve every problem you marked 'revisit'.",
-        "ord": 17,
-        "status": "todo",
-        "title": "Timed mixed practice and revision of your weak list",
-        "track": "dsa"
-      },
-      {
-        "doneOn": null,
-        "id": "01a250bb-707b-763e-8715-ad5b9db787ca",
+        "doneOn": "2026-12-01",
+        "id": "01a266ce-cec0-754e-8c67-2edd9d8a2904",
         "minutes": 90,
-        "notes": "Finish by Fri 5 Feb. Three stories with numbers: an RCA you led, a production fix, a tool you built. Situation, action, result in 2 minutes each.",
+        "notes": "",
+        "ord": 3,
+        "status": "done",
+        "title": "Idempotency and safe retries",
+        "track": "backend"
+      },
+      {
+        "doneOn": "2026-12-02",
+        "id": "01a266ce-cec0-754e-8c67-2ede94455c74",
+        "minutes": 90,
+        "notes": "",
+        "ord": 4,
+        "status": "done",
+        "title": "Caching with Redis: cache-aside, invalidation",
+        "track": "backend"
+      },
+      {
+        "doneOn": "2026-12-05",
+        "id": "01a266ce-cec0-754e-8c67-2edf14ebac12",
+        "minutes": 120,
+        "notes": "",
+        "ord": 5,
+        "status": "done",
+        "title": "Kafka: partitions, consumer groups, ordering",
+        "track": "backend"
+      },
+      {
+        "doneOn": "2026-12-07",
+        "id": "01a266ce-cec0-754e-8c67-2ee0dd663e0d",
+        "minutes": 90,
+        "notes": "Record yourself",
+        "ord": 6,
+        "status": "done",
+        "title": "System design practice: payment links in 45 minutes",
+        "track": "backend"
+      },
+      {
+        "doneOn": null,
+        "id": "01a266ce-cec0-754e-8c67-2ee16c456c51",
+        "minutes": 60,
+        "notes": "Decide the project first; replace these rows with your own features",
         "ord": 0,
         "status": "todo",
-        "title": "Resume and project stories from your PSE (Product Support Engineer) work",
-        "track": "interview"
+        "title": "Write the project's requirements and API list",
+        "track": "capstone"
       },
       {
         "doneOn": null,
-        "id": "01a250bb-707b-763e-8715-ad5c1aa654db",
-        "minutes": 60,
-        "notes": "Finish by Sat 6 Feb. Conflict, failure, ownership, tight deadline, learning fast, disagreement, why backend, why this company.",
+        "id": "01a266ce-cec0-754e-8c67-2ee2cb5d78f5",
+        "minutes": 120,
+        "notes": "",
         "ord": 1,
         "status": "todo",
-        "title": "Behavioural answers: 8 common questions",
-        "track": "interview"
+        "title": "Project setup: Spring Boot, Postgres, Flyway, CI",
+        "track": "capstone"
       },
       {
         "doneOn": null,
-        "id": "01a250bb-707b-763e-8715-ad5d3d7596b9",
-        "minutes": 60,
-        "notes": "Finish by Sun 7 Feb. Use a timer and no hints. Write down what slowed you down.",
+        "id": "01a266ce-cec0-754e-8c67-2ee337906996",
+        "minutes": 240,
+        "notes": "",
         "ord": 2,
         "status": "todo",
-        "title": "Mock DSA interview 1: two mediums in 60 minutes, talking out loud",
-        "track": "interview"
+        "title": "Feature 1: core create/read API with tests",
+        "track": "capstone"
       },
       {
         "doneOn": null,
-        "id": "01a250bb-707b-763e-8715-ad5eb4d514f8",
-        "minutes": 90,
-        "notes": "Finish by Mon 8 Feb. A problem you haven't built before. Explain trade-offs while coding.",
+        "id": "01a266ce-cec0-754e-8c67-2ee455af1764",
+        "minutes": 300,
+        "notes": "",
         "ord": 3,
         "status": "todo",
-        "title": "Mock LLD interview: design + code in 75 minutes",
-        "track": "interview"
+        "title": "Feature 2: the main business flow, transactional",
+        "track": "capstone"
       },
       {
         "doneOn": null,
-        "id": "01a250bb-707b-763e-8715-ad5fce100c92",
-        "minutes": 60,
-        "notes": "Finish by Tue 9 Feb. Pick from your weakest patterns.",
+        "id": "01a266ce-cec0-754e-8c67-2ee53fa7d619",
+        "minutes": 180,
+        "notes": "",
         "ord": 4,
         "status": "todo",
-        "title": "Mock DSA interview 2: two mediums in 60 minutes",
-        "track": "interview"
+        "title": "Idempotency on write endpoints",
+        "track": "capstone"
       },
       {
         "doneOn": null,
-        "id": "01a250bb-707b-763e-8715-ad60de99998e",
-        "minutes": 60,
-        "notes": "Finish by Wed 10 Feb. 30 questions in 60 minutes from your notes; re-learn every miss.",
+        "id": "01a266ce-cec0-754e-8c67-2ee6e3cfd178",
+        "minutes": 180,
+        "notes": "",
         "ord": 5,
         "status": "todo",
-        "title": "Java and Spring rapid-fire round",
-        "track": "interview"
+        "title": "Concurrency test: 100 parallel requests stay correct",
+        "track": "capstone"
       },
       {
         "doneOn": null,
-        "id": "01a250bb-707b-763e-8715-ad61c451a31f",
-        "minutes": 60,
-        "notes": "Finish by Thu 11 Feb. Payment or notification system end to end, with failure cases.",
+        "id": "01a266ce-cec0-754e-8c67-2ee745467665",
+        "minutes": 180,
+        "notes": "",
         "ord": 6,
         "status": "todo",
-        "title": "Mock HLD / backend round: 45 minutes",
-        "track": "interview"
+        "title": "Auth, validation and error codes",
+        "track": "capstone"
       },
       {
         "doneOn": null,
-        "id": "01a250bb-707b-763e-8715-ad6237500819",
-        "minutes": 90,
-        "notes": "Finish by Fri 12 Feb. Simulates an onsite; rest 10 minutes between rounds.",
+        "id": "01a266ce-cec0-754e-8c67-2ee8ea0fb1ef",
+        "minutes": 120,
+        "notes": "",
         "ord": 7,
         "status": "todo",
-        "title": "Full mock loop: DSA + LLD back to back",
+        "title": "Observability: logs, metrics, correlation ids",
+        "track": "capstone"
+      },
+      {
+        "doneOn": null,
+        "id": "01a266ce-cec0-754e-8c67-2ee9390d6162",
+        "minutes": 120,
+        "notes": "",
+        "ord": 8,
+        "status": "todo",
+        "title": "README, OpenAPI docs and a 5-minute walkthrough",
+        "track": "capstone"
+      },
+      {
+        "doneOn": "2026-11-27",
+        "id": "01a266ce-cec0-754e-8c67-2eea9d1d07c6",
+        "minutes": 600,
+        "notes": "Skip what you already know; mark done when the section is cleared",
+        "ord": 0,
+        "status": "done",
+        "title": "Striver A2Z step 1: learn the basics (C++ STL, patterns, maths, hashing)",
+        "track": "dsa"
+      },
+      {
+        "doneOn": "2026-11-27",
+        "id": "01a266ce-cec0-754e-8c67-2eebe6cc63e9",
+        "minutes": 240,
+        "notes": "",
+        "ord": 1,
+        "status": "done",
+        "title": "Striver A2Z step 2: sorting techniques",
+        "track": "dsa"
+      },
+      {
+        "doneOn": "2026-11-27",
+        "id": "01a266ce-cec0-754e-8c67-2eec3efa7cb6",
+        "minutes": 900,
+        "notes": "Write the position you reach in the task's 'where did you stop' box",
+        "ord": 2,
+        "status": "done",
+        "title": "Striver A2Z step 3: arrays (easy, medium, hard)",
+        "track": "dsa"
+      },
+      {
+        "doneOn": null,
+        "id": "01a266ce-cec0-754e-8c67-2eed44286ad9",
+        "minutes": 720,
+        "notes": "",
+        "ord": 3,
+        "status": "doing",
+        "title": "Striver A2Z step 4: binary search",
+        "track": "dsa"
+      },
+      {
+        "doneOn": null,
+        "id": "01a266ce-cec0-754e-8c67-2eeee23bb53e",
+        "minutes": 360,
+        "notes": "",
+        "ord": 4,
+        "status": "todo",
+        "title": "Striver A2Z step 5: strings (basic and medium)",
+        "track": "dsa"
+      },
+      {
+        "doneOn": null,
+        "id": "01a266ce-cec0-754e-8c67-2eefa056a262",
+        "minutes": 720,
+        "notes": "",
+        "ord": 5,
+        "status": "todo",
+        "title": "Striver A2Z step 6: linked list",
+        "track": "dsa"
+      },
+      {
+        "doneOn": null,
+        "id": "01a266ce-cec0-754e-8c67-2ef0d11d8df8",
+        "minutes": 720,
+        "notes": "",
+        "ord": 6,
+        "status": "todo",
+        "title": "Striver A2Z step 7: recursion and backtracking",
+        "track": "dsa"
+      },
+      {
+        "doneOn": null,
+        "id": "01a266ce-cec0-754e-8c67-2ef13ad25029",
+        "minutes": 300,
+        "notes": "",
+        "ord": 7,
+        "status": "todo",
+        "title": "Striver A2Z step 8: bit manipulation",
+        "track": "dsa"
+      },
+      {
+        "doneOn": null,
+        "id": "01a266ce-cec0-754e-8c67-2ef201363040",
+        "minutes": 720,
+        "notes": "",
+        "ord": 8,
+        "status": "todo",
+        "title": "Striver A2Z step 9: stack and queues",
+        "track": "dsa"
+      },
+      {
+        "doneOn": null,
+        "id": "01a266ce-cec0-754e-8c67-2ef315986be1",
+        "minutes": 480,
+        "notes": "",
+        "ord": 9,
+        "status": "todo",
+        "title": "Striver A2Z step 10: sliding window and two pointers",
+        "track": "dsa"
+      },
+      {
+        "doneOn": null,
+        "id": "01a266ce-cec0-754e-8c67-2ef4e7786cca",
+        "minutes": 480,
+        "notes": "",
+        "ord": 10,
+        "status": "todo",
+        "title": "Striver A2Z step 11: heaps",
+        "track": "dsa"
+      },
+      {
+        "doneOn": null,
+        "id": "01a266ce-cec0-754e-8c67-2ef52db3b4a5",
+        "minutes": 480,
+        "notes": "",
+        "ord": 11,
+        "status": "todo",
+        "title": "Striver A2Z step 12: greedy",
+        "track": "dsa"
+      },
+      {
+        "doneOn": null,
+        "id": "01a266ce-cec0-754e-8c67-2ef608de27a5",
+        "minutes": 900,
+        "notes": "",
+        "ord": 12,
+        "status": "todo",
+        "title": "Striver A2Z step 13: binary trees",
+        "track": "dsa"
+      },
+      {
+        "doneOn": null,
+        "id": "01a266ce-cec0-754e-8c67-2ef7c6f7b790",
+        "minutes": 480,
+        "notes": "",
+        "ord": 13,
+        "status": "todo",
+        "title": "Striver A2Z step 14: binary search trees",
+        "track": "dsa"
+      },
+      {
+        "doneOn": null,
+        "id": "01a266ce-cec0-754e-8c67-2ef89ad824cc",
+        "minutes": 1200,
+        "notes": "",
+        "ord": 14,
+        "status": "todo",
+        "title": "Striver A2Z step 15: graphs",
+        "track": "dsa"
+      },
+      {
+        "doneOn": null,
+        "id": "01a266ce-cec0-754e-8c67-2ef9b75e0dcf",
+        "minutes": 1500,
+        "notes": "",
+        "ord": 15,
+        "status": "todo",
+        "title": "Striver A2Z step 16: dynamic programming",
+        "track": "dsa"
+      },
+      {
+        "doneOn": null,
+        "id": "01a266ce-cec0-754e-8c67-2efab41f090d",
+        "minutes": 240,
+        "notes": "",
+        "ord": 16,
+        "status": "todo",
+        "title": "Striver A2Z step 17: tries",
+        "track": "dsa"
+      },
+      {
+        "doneOn": null,
+        "id": "01a266ce-cec0-754e-8c67-2efb49c81b70",
+        "minutes": 240,
+        "notes": "",
+        "ord": 17,
+        "status": "todo",
+        "title": "Striver A2Z step 18: advanced strings",
+        "track": "dsa"
+      },
+      {
+        "doneOn": null,
+        "id": "01a266ce-cec0-754e-8c67-2efc0056f7bf",
+        "minutes": 60,
+        "notes": "",
+        "ord": 0,
+        "status": "todo",
+        "title": "Two unseen DSA mediums in 45 minutes, thinking aloud",
         "track": "interview"
       },
       {
         "doneOn": null,
-        "id": "01a250bb-707b-763e-8715-ad6339cbd69c",
-        "minutes": 120,
-        "notes": "Finish by Sun 14 Feb. Everything marked 'revisit' or answered badly in the mocks. Then stop and rest before interviews.",
-        "ord": 8,
+        "id": "01a266ce-cec0-754e-8c67-2efdde380cb7",
+        "minutes": 60,
+        "notes": "",
+        "ord": 1,
         "status": "todo",
-        "title": "Final revision of your weak list",
+        "title": "60-minute LLD mock on an unpractised problem",
+        "track": "interview"
+      },
+      {
+        "doneOn": null,
+        "id": "01a266ce-cec0-754e-8c67-2efedc927817",
+        "minutes": 45,
+        "notes": "",
+        "ord": 2,
+        "status": "todo",
+        "title": "Java and Spring rapid-fire, out loud without notes",
+        "track": "interview"
+      },
+      {
+        "doneOn": null,
+        "id": "01a266ce-cec0-754e-8c67-2eff29067b70",
+        "minutes": 60,
+        "notes": "",
+        "ord": 3,
+        "status": "todo",
+        "title": "Project and production-RCA story, 5 minutes each",
+        "track": "interview"
+      },
+      {
+        "doneOn": null,
+        "id": "01a266ce-cec0-754e-8c67-2f00b789e811",
+        "minutes": 90,
+        "notes": "",
+        "ord": 4,
+        "status": "todo",
+        "title": "Mock interview with a peer, log the feedback",
         "track": "interview"
       },
       {
         "doneOn": "2026-11-27",
-        "id": "01a250bb-707b-763e-8715-ad64699049f9",
-        "minutes": 45,
-        "notes": "Finish by Mon 7 Dec. Record time taken, where you got stuck and compile errors. This sets the pace for everything else.",
+        "id": "01a266ce-cec1-765b-978b-b4b08d09cc7a",
+        "minutes": 60,
+        "notes": "Write a Money value class",
         "ord": 0,
         "status": "done",
-        "title": "Baseline: one small Java task + one class-design task, no AI",
-        "track": "java"
-      },
-      {
-        "doneOn": "2026-11-29",
-        "id": "01a250bb-707b-763e-8715-ad6509962e73",
-        "minutes": 60,
-        "notes": "Finish by Tue 8 Dec. Rebuild a Wallet class from a blank editor: id, owner, balance in paise (long), credit and debit; debit fails on insufficient balance.",
-        "ord": 1,
-        "status": "done",
-        "title": "Classes, constructors, encapsulation, final, static",
-        "track": "java"
-      },
-      {
-        "doneOn": "2026-12-01",
-        "id": "01a250bb-707b-763e-8715-ad6635dcf3e2",
-        "minutes": 105,
-        "notes": "Finish by Wed 9 Dec. PaymentMethod with UPI (Unified Payments Interface) and card implementations, passed into CheckoutService through its constructor.",
-        "ord": 2,
-        "status": "done",
-        "title": "Interfaces, abstract classes, polymorphism and composition",
-        "track": "java"
-      },
-      {
-        "doneOn": "2026-12-05",
-        "id": "01a250bb-707b-763e-8715-ad6706492e01",
-        "minutes": 45,
-        "notes": "Finish by Thu 10 Dec. TransferStatus enum that knows its allowed next states; Money as a record.",
-        "ord": 3,
-        "status": "done",
-        "title": "Enums with behaviour, records and EnumMap",
-        "track": "java"
-      },
-      {
-        "doneOn": "2026-12-07",
-        "id": "01a250bb-707b-763e-8715-ad684dddde60",
-        "minutes": 60,
-        "notes": "Finish by Fri 11 Dec. Money works correctly as a HashMap key; sort transactions by amount, then by time.",
-        "ord": 4,
-        "status": "done",
-        "title": "Immutability, equals/hashCode, Comparable and Comparator",
+        "title": "Syntax refresh: records, switch expressions, var, access modifiers",
         "track": "java"
       },
       {
         "doneOn": null,
-        "id": "01a250bb-707b-763e-8715-ad69b9ac264d",
-        "minutes": 45,
-        "notes": "Finish by Fri 11 Dec. InsufficientBalanceException and WalletNotFoundException; decide what a caller can recover from.",
-        "ord": 5,
+        "id": "01a266ce-cec1-765b-978b-b4b12d5e4d05",
+        "minutes": 90,
+        "notes": "PaymentGateway with two implementations",
+        "ord": 1,
         "status": "doing",
+        "title": "Interfaces, abstract classes and polymorphism",
+        "track": "java"
+      },
+      {
+        "doneOn": null,
+        "id": "01a266ce-cec1-765b-978b-b4b2abaa2e67",
+        "minutes": 45,
+        "notes": "PaymentStatus with allowed transitions",
+        "ord": 2,
+        "status": "todo",
+        "title": "Enums with behaviour and EnumMap",
+        "track": "java"
+      },
+      {
+        "doneOn": null,
+        "id": "01a266ce-cec1-765b-978b-b4b3a3b68df2",
+        "minutes": 60,
+        "notes": "",
+        "ord": 3,
+        "status": "todo",
+        "title": "Immutability, equals and hashCode",
+        "track": "java"
+      },
+      {
+        "doneOn": null,
+        "id": "01a266ce-cec1-765b-978b-b4b4de54e25a",
+        "minutes": 90,
+        "notes": "LRU cache with LinkedHashMap",
+        "ord": 4,
+        "status": "todo",
+        "title": "Collections: List/Set/Map/Deque choices",
+        "track": "java"
+      },
+      {
+        "doneOn": null,
+        "id": "01a266ce-cec1-765b-978b-b4b573d66f11",
+        "minutes": 90,
+        "notes": "Generic Repository<T, ID>",
+        "ord": 5,
+        "status": "todo",
+        "title": "Generics: bounded types and wildcards (PECS)",
+        "track": "java"
+      },
+      {
+        "doneOn": null,
+        "id": "01a266ce-cec1-765b-978b-b4b6b456f3b1",
+        "minutes": 60,
+        "notes": "",
+        "ord": 6,
+        "status": "todo",
         "title": "Exceptions: checked vs unchecked, custom hierarchy",
         "track": "java"
       },
       {
         "doneOn": null,
-        "id": "01a250bb-707b-763e-8715-ad6aa2dc1626",
-        "minutes": 45,
-        "notes": "Finish by Sat 12 Dec. Generic in-memory Repository<T, ID> backed by a HashMap.",
-        "ord": 6,
-        "status": "todo",
-        "title": "Generics: bounded types and wildcards (PECS: Producer Extends, Consumer Super)",
-        "track": "java"
-      },
-      {
-        "doneOn": null,
-        "id": "01a250bb-707b-763e-8715-ad6ba3273664",
+        "id": "01a266ce-cec1-765b-978b-b4b71bd73696",
         "minutes": 90,
-        "notes": "Finish by Mon 14 Dec. LRU (Least Recently Used) cache with LinkedHashMap, then with HashMap + doubly linked list. Explain hashing, collisions, resizing, treeification.",
+        "notes": "Totals per merchant, top 3",
         "ord": 7,
         "status": "todo",
-        "title": "Collections and their complexity, HashMap internals",
+        "title": "Streams and lambdas: groupingBy, Optional",
         "track": "java"
       },
       {
         "doneOn": null,
-        "id": "01a250bb-707b-763e-8715-ad6c1e20100f",
-        "minutes": 75,
-        "notes": "Finish by Tue 15 Dec. Total per merchant with groupingBy, top 3 by amount; know when a plain loop is clearer.",
+        "id": "01a266ce-cec1-765b-978b-b4b8cb0a8938",
+        "minutes": 180,
+        "notes": "1,000 concurrent deposits stay correct",
         "ord": 8,
         "status": "todo",
-        "title": "Lambdas, streams and Optional",
+        "title": "Concurrency: ExecutorService, synchronized, ConcurrentHashMap, atomics",
         "track": "java"
       },
       {
         "doneOn": null,
-        "id": "01a250bb-707b-763e-8715-ad6df48e9bf2",
-        "minutes": 30,
-        "notes": "Finish by Tue 15 Dec. Percentage fee with an explicit RoundingMode; Instant for timestamps, LocalDate for dates.",
+        "id": "01a266ce-cec1-765b-978b-b4b9578e09d6",
+        "minutes": 120,
+        "notes": "",
         "ord": 9,
         "status": "todo",
-        "title": "BigDecimal and java.time",
+        "title": "SOLID with concrete refactors",
         "track": "java"
       },
       {
         "doneOn": null,
-        "id": "01a250bb-707b-763e-8715-ad6e98588faf",
-        "minutes": 45,
-        "notes": "Finish by Wed 16 Dec. Wallet tests: normal, boundary (exact balance), invalid amount, duplicate request.",
+        "id": "01a266ce-cec1-765b-978b-b4ba21420aee",
+        "minutes": 180,
+        "notes": "",
         "ord": 10,
         "status": "todo",
-        "title": "JUnit 5 basics",
+        "title": "Design patterns: Strategy, Factory, Builder, Observer, State",
         "track": "java"
       },
       {
         "doneOn": null,
-        "id": "01a250bb-707b-763e-8715-ad6fefbbd20c",
-        "minutes": 135,
-        "notes": "Finish by Thu 17 Dec. Reproduce the race first: 1,000 concurrent credits on one wallet. Fix it and explain why the fix works. Also volatile and deadlocks.",
-        "ord": 11,
-        "status": "todo",
-        "title": "Concurrency: synchronized, ReentrantLock, AtomicLong, ConcurrentHashMap, ExecutorService",
-        "track": "java"
-      },
-      {
-        "doneOn": null,
-        "id": "01a250bb-707b-763e-8715-ad70245542ec",
-        "minutes": 45,
-        "notes": "Finish by Fri 18 Dec. Answer each out loud in under 2 minutes, then check; note the ones you got wrong.",
-        "ord": 12,
-        "status": "todo",
-        "title": "Core Java interview questions: Strings, pass-by-value, JVM memory, GC",
-        "track": "java"
-      },
-      {
-        "doneOn": null,
-        "id": "01a250bb-707b-763e-8715-ad7148c88186",
-        "minutes": 75,
-        "notes": "Finish by Sat 19 Dec. Routine: requirements -> entities -> responsibilities -> interfaces -> code -> tests. Every LLD output is runnable in-memory code with a main driver and unit tests.",
+        "id": "01a266ce-cec1-765b-978b-b4bbf21f6a07",
+        "minutes": 60,
+        "notes": "",
         "ord": 0,
         "status": "todo",
-        "title": "LLD (Low-Level Design) approach and SOLID with concrete refactors",
+        "title": "Parking Lot: requirements and class diagram",
         "track": "lld"
       },
       {
         "doneOn": null,
-        "id": "01a250bb-707b-763e-8715-ad724fd83235",
-        "minutes": 180,
-        "notes": "Finish by Tue 22 Dec. Learn each from a problem that needs it. Strategy and State come up most in machine coding.",
+        "id": "01a266ce-cec1-765b-978b-b4bc64450043",
+        "minutes": 150,
+        "notes": "Pluggable pricing strategy",
         "ord": 1,
         "status": "todo",
-        "title": "Design patterns: Strategy, Factory, Builder, Singleton, Observer, State, Decorator, Chain of Responsibility",
+        "title": "Parking Lot: implement and unit test",
         "track": "lld"
       },
       {
         "doneOn": null,
-        "id": "01a250bb-707b-763e-8715-ad73c4158868",
-        "minutes": 120,
-        "notes": "Finish by Thu 24 Dec. Pluggable pricing and spot allocation. Start writing code within 20 minutes.",
+        "id": "01a266ce-cec1-765b-978b-b4bd55e6904b",
+        "minutes": 180,
+        "notes": "Equal, exact and percent splits",
         "ord": 2,
-        "status": "todo",
-        "title": "Parking Lot: design, implement and unit test",
-        "track": "lld"
-      },
-      {
-        "doneOn": null,
-        "id": "01a250bb-707b-763e-8715-ad74c45b8c14",
-        "minutes": 120,
-        "notes": "Finish by Fri 25 Dec. Equal, exact and percent splits; who owes whom; simplify balances.",
-        "ord": 3,
         "status": "todo",
         "title": "Splitwise: design and implement",
         "track": "lld"
       },
       {
         "doneOn": null,
-        "id": "01a250bb-707b-763e-8715-ad75f5a765b5",
-        "minutes": 105,
-        "notes": "Finish by Sun 27 Dec. Per-user limits; a strategy interface so the algorithm can be swapped.",
-        "ord": 4,
-        "status": "todo",
-        "title": "Rate Limiter: token bucket and sliding window, thread-safe",
-        "track": "lld"
-      },
-      {
-        "doneOn": null,
-        "id": "01a250bb-707b-763e-8715-ad768639e5a7",
-        "minutes": 75,
-        "notes": "Finish by Mon 28 Dec. Get, set, delete, expiry, begin/commit/rollback.",
-        "ord": 5,
-        "status": "todo",
-        "title": "In-memory key-value store with TTL (Time To Live) and transactions",
-        "track": "lld"
-      },
-      {
-        "doneOn": null,
-        "id": "01a250bb-707b-763e-8715-ad77b4483b84",
+        "id": "01a266ce-cec1-765b-978b-b4be7aea4f08",
         "minutes": 150,
-        "notes": "Finish by Wed 30 Dec. Created -> authorized -> captured / failed / refunded; the same idempotency key returns the first result. Use your payments support knowledge.",
-        "ord": 6,
-        "status": "todo",
-        "title": "Payment processing: state machine and idempotency",
-        "track": "lld"
-      },
-      {
-        "doneOn": null,
-        "id": "01a250bb-707b-763e-8715-ad78449825c5",
-        "minutes": 75,
-        "notes": "Finish by Thu 31 Dec. Observer + Strategy; email, SMS and push channels; retries with a limit.",
-        "ord": 7,
-        "status": "todo",
-        "title": "Notification system: channels, retries, preferences",
-        "track": "lld"
-      },
-      {
-        "doneOn": null,
-        "id": "01a250bb-707b-763e-8715-ad79b58f8be7",
-        "minutes": 120,
-        "notes": "Finish by Sat 2 Jan. Two users pick the same seat at once: only one booking succeeds; an unpaid hold expires.",
-        "ord": 8,
-        "status": "todo",
-        "title": "Movie ticket booking: seat locking for concurrent users",
-        "track": "lld"
-      },
-      {
-        "doneOn": null,
-        "id": "01a250bb-707b-763e-8715-ad7aaae94090",
-        "minutes": 90,
-        "notes": "Finish by Mon 4 Jan. Working game loop, extensible board and players, a few tests. Stop at 90 minutes; note what was missing.",
-        "ord": 9,
-        "status": "todo",
-        "title": "Timed machine-coding round, no AI: Snake and Ladder or Tic-Tac-Toe in 90 minutes",
-        "track": "lld"
-      },
-      {
-        "doneOn": null,
-        "id": "01a250bb-707b-763e-8715-ad7b80283e4a",
-        "minutes": 75,
-        "notes": "Finish by Tue 5 Jan. Add EV charging spots and hourly pricing without rewriting the core.",
-        "ord": 10,
-        "status": "todo",
-        "title": "Revision, no AI: rebuild Parking Lot with changed requirements",
-        "track": "lld"
-      },
-      {
-        "doneOn": null,
-        "id": "01a250bb-707b-763e-8715-ad7ca9511899",
-        "minutes": 90,
-        "notes": "Finish by Wed 6 Jan. No looking at old code until you finish; then compare.",
-        "ord": 11,
-        "status": "todo",
-        "title": "Revision, no AI: rebuild Splitwise and Rate Limiter from a blank editor",
-        "track": "lld"
-      },
-      {
-        "doneOn": null,
-        "id": "01a250bb-707b-763e-8715-ad7db6a953e3",
-        "minutes": 90,
-        "notes": "Finish by Thu 7 Jan. e.g. elevator, vending machine or library. Record yourself or ask a friend to play interviewer.",
-        "ord": 12,
-        "status": "todo",
-        "title": "Mock LLD round: interviewer-style problem, design + code in 75 minutes, explained out loud",
-        "track": "lld"
-      },
-      {
-        "doneOn": null,
-        "id": "01a250bb-707b-763e-8715-ad7ee66e4568",
-        "minutes": 60,
-        "notes": "Finish by Fri 8 Jan. Explain how the app starts and how a bean is found, created and injected. Bean scopes and lifecycle.",
-        "ord": 0,
-        "status": "todo",
-        "title": "Spring Boot fundamentals: IoC (Inversion of Control), beans, ApplicationContext, auto-configuration",
-        "track": "spring"
-      },
-      {
-        "doneOn": null,
-        "id": "01a250bb-707b-763e-8715-ad7f302cd367",
-        "minutes": 45,
-        "notes": "Finish by Fri 8 Jan. Two PaymentMethod beans: fix the 'expected single matching bean' error yourself.",
-        "ord": 1,
-        "status": "todo",
-        "title": "Dependency injection: constructor injection, @Qualifier, @Primary, profiles",
-        "track": "spring"
-      },
-      {
-        "doneOn": null,
-        "id": "01a250bb-707c-74e8-85a0-e4d60f7ee0b4",
-        "minutes": 90,
-        "notes": "Finish by Sun 10 Jan. Never expose entities directly; @Valid with clear field errors.",
-        "ord": 2,
-        "status": "todo",
-        "title": "REST controllers, DTOs (Data Transfer Objects) and Bean Validation",
-        "track": "spring"
-      },
-      {
-        "doneOn": null,
-        "id": "01a250bb-707c-74e8-85a0-e4d7980e62fe",
-        "minutes": 45,
-        "notes": "Finish by Mon 11 Jan. Every error has the same JSON shape and the right HTTP status.",
+        "notes": "",
         "ord": 3,
         "status": "todo",
-        "title": "Global exception handling with @RestControllerAdvice and ProblemDetail",
-        "track": "spring"
+        "title": "Rate Limiter: token bucket, thread-safe",
+        "track": "lld"
       },
       {
         "doneOn": null,
-        "id": "01a250bb-707c-74e8-85a0-e4d829ff5b8b",
-        "minutes": 120,
-        "notes": "Finish by Tue 12 Jan. Turn on SQL logging, cause an N+1 problem, fix it with a fetch join.",
+        "id": "01a266ce-cec1-765b-978b-b4bfb6c51558",
+        "minutes": 150,
+        "notes": "",
         "ord": 4,
         "status": "todo",
-        "title": "Spring Data JPA (Java Persistence API): entities, relationships, lazy vs eager, N+1",
-        "track": "spring"
+        "title": "Notification System: channels, retries, preferences",
+        "track": "lld"
       },
       {
         "doneOn": null,
-        "id": "01a250bb-707c-74e8-85a0-e4d9de0706e6",
-        "minutes": 75,
-        "notes": "Finish by Wed 13 Jan. Show a checked exception not rolling back, and a self-call skipping the transaction.",
+        "id": "01a266ce-cec1-765b-978b-b4c0bca3f9c2",
+        "minutes": 180,
+        "notes": "",
         "ord": 5,
         "status": "todo",
-        "title": "@Transactional: propagation, rollback rules, self-invocation trap",
+        "title": "Payment Processing: state machine and idempotency",
+        "track": "lld"
+      },
+      {
+        "doneOn": null,
+        "id": "01a266ce-cec1-765b-978b-b4c1c1add8f0",
+        "minutes": 90,
+        "notes": "Review the code the next day",
+        "ord": 6,
+        "status": "todo",
+        "title": "Elevator System: 90-minute timed machine-coding round",
+        "track": "lld"
+      },
+      {
+        "doneOn": null,
+        "id": "01a266ce-cec1-765b-978b-b4c20ec9f729",
+        "minutes": 90,
+        "notes": "",
+        "ord": 7,
+        "status": "todo",
+        "title": "Inventory Management: 90-minute timed round",
+        "track": "lld"
+      },
+      {
+        "doneOn": null,
+        "id": "01a266ce-cec1-765b-978b-b4c37ef86a51",
+        "minutes": 90,
+        "notes": "",
+        "ord": 0,
+        "status": "todo",
+        "title": "Spring Boot fundamentals: beans, context, auto-configuration",
         "track": "spring"
       },
       {
         "doneOn": null,
-        "id": "01a250bb-707c-74e8-85a0-e4dab55c4607",
-        "minutes": 45,
-        "notes": "Finish by Thu 14 Jan. Schema changes only through migrations; Pageable on a list endpoint.",
+        "id": "01a266ce-cec1-765b-978b-b4c43f39ee83",
+        "minutes": 60,
+        "notes": "",
+        "ord": 1,
+        "status": "todo",
+        "title": "Dependency injection, qualifiers and profiles",
+        "track": "spring"
+      },
+      {
+        "doneOn": null,
+        "id": "01a266ce-cec1-765b-978b-b4c550763bca",
+        "minutes": 120,
+        "notes": "",
+        "ord": 2,
+        "status": "todo",
+        "title": "REST controllers, DTOs and validation",
+        "track": "spring"
+      },
+      {
+        "doneOn": null,
+        "id": "01a266ce-cec1-765b-978b-b4c64743568c",
+        "minutes": 60,
+        "notes": "",
+        "ord": 3,
+        "status": "todo",
+        "title": "Exception handling with problem details",
+        "track": "spring"
+      },
+      {
+        "doneOn": null,
+        "id": "01a266ce-cec1-765b-978b-b4c7a5e18324",
+        "minutes": 180,
+        "notes": "",
+        "ord": 4,
+        "status": "todo",
+        "title": "Spring Data JPA, relationships and N+1",
+        "track": "spring"
+      },
+      {
+        "doneOn": null,
+        "id": "01a266ce-cec1-765b-978b-b4c8d35afeaf",
+        "minutes": 90,
+        "notes": "",
+        "ord": 5,
+        "status": "todo",
+        "title": "Transactions: propagation and the self-invocation trap",
+        "track": "spring"
+      },
+      {
+        "doneOn": null,
+        "id": "01a266ce-cec1-765b-978b-b4c9a9948a34",
+        "minutes": 90,
+        "notes": "",
         "ord": 6,
         "status": "todo",
         "title": "Flyway migrations and pagination",
@@ -2150,90 +2105,66 @@
       },
       {
         "doneOn": null,
-        "id": "01a250bb-707c-74e8-85a0-e4db4ceb9c92",
-        "minutes": 90,
-        "notes": "Finish by Fri 15 Jan. One test of each kind on your practice service.",
+        "id": "01a266ce-cec1-765b-978b-b4ca787eb34e",
+        "minutes": 180,
+        "notes": "",
         "ord": 7,
         "status": "todo",
-        "title": "Testing: JUnit, Mockito, @WebMvcTest, @DataJpaTest",
+        "title": "Testing: JUnit, Mockito, Testcontainers",
         "track": "spring"
       },
       {
         "doneOn": null,
-        "id": "01a250bb-707c-74e8-85a0-e4dc06c355da",
-        "minutes": 90,
-        "notes": "Finish by Sat 16 Jan. Protect one endpoint with a JWT; explain how a request gets authenticated.",
+        "id": "01a266ce-cec1-765b-978b-b4cb6d3e260c",
+        "minutes": 180,
+        "notes": "",
         "ord": 8,
         "status": "todo",
-        "title": "Spring Security basics: filter chain and JWT (JSON Web Token) authentication",
-        "track": "spring"
-      },
-      {
-        "doneOn": null,
-        "id": "01a250bb-707c-74e8-85a0-e4dd77877dc7",
-        "minutes": 30,
-        "notes": "Finish by Sun 17 Jan. Dockerfile for the app and a compose file with Postgres; keep it minimal.",
-        "ord": 9,
-        "status": "todo",
-        "title": "Docker basics: run your service and PostgreSQL with docker-compose",
-        "track": "spring"
-      },
-      {
-        "doneOn": null,
-        "id": "01a250bb-707c-74e8-85a0-e4de07ee88a7",
-        "minutes": 210,
-        "notes": "Finish by Wed 20 Jan. Controller, service, repository, validation, errors, tests, JWT and docker-compose. This is the project you talk about in interviews; push it to GitHub.",
-        "ord": 10,
-        "status": "todo",
-        "title": "Practice build: wallet / payment-link REST service end-to-end, no AI",
-        "track": "spring"
-      },
-      {
-        "doneOn": null,
-        "id": "01a250bb-707c-74e8-85a0-e4df2a62aa04",
-        "minutes": 60,
-        "notes": "Finish by Thu 21 Jan. Bean lifecycle, @Transactional pitfalls, N+1, how auto-configuration works, filter vs interceptor. Under 2 minutes each.",
-        "ord": 11,
-        "status": "todo",
-        "title": "Spring interview questions out loud",
+        "title": "Spring Security with JWT",
         "track": "spring"
       }
     ],
     "tracks": [
       {
-        "current": "Exceptions: checked vs unchecked, custom hierarchy",
-        "done": 5,
-        "total": 13,
+        "current": "Interfaces, abstract classes and polymorphism",
+        "done": 1,
+        "total": 11,
         "track": "java"
       },
       {
-        "current": "Binary search: on arrays, on the answer, on 2D",
+        "current": "Striver A2Z step 4: binary search",
         "done": 3,
         "total": 18,
         "track": "dsa"
       },
       {
-        "current": "LLD (Low-Level Design) approach and SOLID with concrete refactors",
+        "current": "Parking Lot: requirements and class diagram",
         "done": 0,
-        "total": 13,
+        "total": 8,
         "track": "lld"
       },
       {
-        "current": "Spring Boot fundamentals: IoC (Inversion of Control), beans, ApplicationContext, auto-configuration",
+        "current": "Spring Boot fundamentals: beans, context, auto-configuration",
         "done": 0,
-        "total": 12,
+        "total": 9,
         "track": "spring"
       },
       {
-        "current": "SQL: joins, GROUP BY/HAVING, window functions, CTEs (Common Table Expressions)",
-        "done": 0,
-        "total": 13,
+        "current": null,
+        "done": 7,
+        "total": 7,
         "track": "backend"
       },
       {
-        "current": "Resume and project stories from your PSE (Product Support Engineer) work",
+        "current": "Write the project's requirements and API list",
         "done": 0,
         "total": 9,
+        "track": "capstone"
+      },
+      {
+        "current": "Two unseen DSA mediums in 45 minutes, thinking aloud",
+        "done": 0,
+        "total": 5,
         "track": "interview"
       }
     ]
@@ -2241,13 +2172,16 @@
   "get_preferences": {
     "capacity": {
       "minimum": 25,
-      "normal": 150,
+      "normal": 120,
       "reduced": 60
     },
     "celebrations": true,
     "closeToTray": true,
+    "dayEnd": "05:00",
     "defaultMode": "full",
     "font": "system",
+    "offDay": "sun",
+    "planStyle": "schedule",
     "profile": {
       "backendStack": "Java + Spring Boot",
       "currentRole": "Product Support Engineer",
@@ -2283,18 +2217,19 @@
     "theme": "system"
   },
   "get_progress": {
-    "avgLast7": 101,
+    "avgLast7": 51,
     "daysLeft": 54,
     "level": {
-      "intoLevel": 65,
-      "level": 7,
-      "levelSize": 1200,
+      "intoLevel": 810,
+      "level": 6,
+      "levelSize": 1050,
       "title": "Builder",
-      "xp": 4115
+      "xp": 3810
     },
     "minimumMinutes": 25,
-    "planMinutes": 9555,
-    "projectedFinish": "2027-03-02",
+    "overtimeToday": 0,
+    "planMinutes": 17010,
+    "projectedFinish": "2027-09-13",
     "quests": [
       {
         "detail": "Study your minimum of 25 min today.",
@@ -2304,11 +2239,11 @@
         "xp": 20
       },
       {
-        "detail": "Study your full 2 h 30 min today. Staying on course for 31 Jan needs about 2 h 36 min a day; Analytics shows where the gap is.",
+        "detail": "Your Steady day (1 h 30 min) is today's whole win. To reach 31 Jan sooner, add a Bonus round on fresh days or move the date in Progress.",
         "done": false,
         "key": "pace",
         "title": "Keep the pace",
-        "xp": 150
+        "xp": 90
       },
       {
         "detail": "Complete one task with evidence.",
@@ -2325,64 +2260,134 @@
         "xp": 150
       }
     ],
-    "remainingMinutes": 8415,
-    "requiredPerDay": 156,
+    "remainingMinutes": 14190,
+    "requiredPerDay": 263,
     "status": "behind",
-    "studiedMinutesTotal": 1365,
+    "studiedMinutesTotal": 900,
     "targetDate": "2027-01-31",
     "today": "2026-12-09",
     "todayMinutes": 0,
     "tracks": [
       {
         "label": "Java",
-        "remainingMinutes": 465,
-        "stepsDone": 5,
-        "stepsTotal": 13,
-        "totalMinutes": 825,
+        "remainingMinutes": 915,
+        "stepsDone": 1,
+        "stepsTotal": 11,
+        "totalMinutes": 1065,
         "track": "java"
       },
       {
         "label": "DSA",
-        "remainingMinutes": 3990,
+        "remainingMinutes": 9360,
         "stepsDone": 3,
         "stepsTotal": 18,
-        "totalMinutes": 4770,
+        "totalMinutes": 11280,
         "track": "dsa"
       },
       {
         "label": "LLD",
-        "remainingMinutes": 1365,
+        "remainingMinutes": 1050,
         "stepsDone": 0,
-        "stepsTotal": 13,
-        "totalMinutes": 1365,
+        "stepsTotal": 8,
+        "totalMinutes": 1050,
         "track": "lld"
       },
       {
         "label": "Spring Boot",
-        "remainingMinutes": 960,
+        "remainingMinutes": 1050,
         "stepsDone": 0,
-        "stepsTotal": 12,
-        "totalMinutes": 960,
+        "stepsTotal": 9,
+        "totalMinutes": 1050,
         "track": "spring"
       },
       {
         "label": "Backend",
-        "remainingMinutes": 945,
-        "stepsDone": 0,
-        "stepsTotal": 13,
-        "totalMinutes": 945,
+        "remainingMinutes": 0,
+        "stepsDone": 7,
+        "stepsTotal": 7,
+        "totalMinutes": 750,
         "track": "backend"
       },
       {
-        "label": "Interview prep",
-        "remainingMinutes": 690,
+        "label": "Capstone",
+        "remainingMinutes": 1500,
         "stepsDone": 0,
         "stepsTotal": 9,
-        "totalMinutes": 690,
+        "totalMinutes": 1500,
+        "track": "capstone"
+      },
+      {
+        "label": "Interview prep",
+        "remainingMinutes": 315,
+        "stepsDone": 0,
+        "stepsTotal": 5,
+        "totalMinutes": 315,
         "track": "interview"
       }
     ],
     "unestimatedSteps": 0
+  },
+  "get_readiness": {
+    "areas": [
+      {
+        "key": "dsa",
+        "label": "DSA",
+        "previous": null,
+        "prompt": "Solve an unseen medium in about 25 minutes, talking through it.",
+        "ratedOn": null,
+        "score": null
+      },
+      {
+        "key": "java",
+        "label": "Core Java",
+        "previous": null,
+        "prompt": "Explain collections, equals/hashCode, exceptions and basic concurrency without notes.",
+        "ratedOn": null,
+        "score": null
+      },
+      {
+        "key": "lld",
+        "label": "LLD and machine coding",
+        "previous": null,
+        "prompt": "Design and code a Parking Lot-sized problem in 75 minutes.",
+        "ratedOn": null,
+        "score": null
+      },
+      {
+        "key": "spring",
+        "label": "Spring Boot",
+        "previous": null,
+        "prompt": "Explain a request's path through the app; build a validated CRUD API.",
+        "ratedOn": null,
+        "score": null
+      },
+      {
+        "key": "backend",
+        "label": "Backend and databases",
+        "previous": null,
+        "prompt": "Explain indexes, isolation levels, idempotency and caching trade-offs.",
+        "ratedOn": null,
+        "score": null
+      },
+      {
+        "key": "hld",
+        "label": "System design",
+        "previous": null,
+        "prompt": "Talk through a payment system or URL shortener for 45 minutes.",
+        "ratedOn": null,
+        "score": null
+      },
+      {
+        "key": "stories",
+        "label": "Your work stories",
+        "previous": null,
+        "prompt": "Tell a production incident: symptom, evidence, root cause, fix, prevention.",
+        "ratedOn": null,
+        "score": null
+      }
+    ],
+    "checkinDue": false,
+    "weakest": null
   },
   "get_roadmap": [
     {
@@ -5485,21 +5490,23 @@
   "get_today": {
     "activeSession": {
       "elapsedSeconds": 840,
-      "id": "01a250bb-7247-7382-a7d9-7309de14dc3a",
-      "plannedMinutes": 75,
+      "id": "01a266ce-cfe3-7622-81e5-a04eb1aca03f",
+      "plannedMinutes": 60,
       "startedAt": "2026-12-09T15:36:00.000Z",
       "state": "running",
       "taskId": "e884aa1b-ef4e-5ded-9472-27ea6bf1fe8d",
-      "taskTitle": "Java · step 6 of 13: Exceptions: checked vs unchecked, custom hierarchy"
+      "taskTitle": "DSA · step 4 of 18: Striver A2Z step 4: binary search"
     },
-    "capacityMinutes": 150,
-    "carryoverCount": 1,
+    "capacityMinutes": 120,
+    "carryoverCount": 0,
     "completedMinutes": 14,
     "currentSlot": "night",
     "date": "2026-12-09",
+    "dayOff": false,
     "dsaDue": 4,
     "highDay": false,
     "itemsDue": 18,
+    "menu": [],
     "milestone": {
       "dependsOn": [],
       "id": "8dc9e051-75f1-53bf-9d69-5a075d2d5ef9",
@@ -5515,7 +5522,8 @@
     "mode": "full",
     "nextTaskId": "e884aa1b-ef4e-5ded-9472-27ea6bf1fe8d",
     "phaseTitle": "Java foundations for LLD",
-    "plannedMinutes": 150,
+    "planStyle": "schedule",
+    "plannedMinutes": 120,
     "recentAchievement": {
       "detail": "You met your minimum study target 3 days in a row.",
       "earnedOn": "2026-12-09",
@@ -5523,11 +5531,34 @@
       "kind": "streak",
       "title": "3-day streak"
     },
+    "restDay": false,
     "returningAfterBreak": false,
     "revisionsDue": 22,
+    "stepProgress": [
+      {
+        "creditMinutes": 0,
+        "earlierSessions": 5,
+        "lastEvidence": "Worked through: Java · step 2 of 11: Interfaces, abstract classes and polymorphism",
+        "lastOn": "2026-12-08",
+        "loggedMinutes": 270,
+        "nextTitle": "Enums with behaviour and EnumMap",
+        "stepMinutes": 90,
+        "taskId": "ed9e81c7-c32c-5e08-8e23-b6f88d884c32"
+      },
+      {
+        "creditMinutes": 0,
+        "earlierSessions": 3,
+        "lastEvidence": "Worked through: DSA · step 4 of 18: Striver A2Z step 4: binary search",
+        "lastOn": "2026-12-07",
+        "loggedMinutes": 180,
+        "nextTitle": "Striver A2Z step 5: strings (basic and medium)",
+        "stepMinutes": 720,
+        "taskId": "e884aa1b-ef4e-5ded-9472-27ea6bf1fe8d"
+      }
+    ],
     "streak": {
-      "best": 6,
-      "current": 4,
+      "best": 5,
+      "current": 3,
       "earnedBadges": [
         3
       ],
@@ -5537,9 +5568,9 @@
     },
     "tasks": [
       {
-        "category": "dsa",
+        "category": "java",
         "completedAt": null,
-        "description": "Finish by Mon 21 Dec. Sheet step 4. 'Binary search on the answer' is the pattern interviews love; don't skip it. Estimated 6 h in total; it can take several sessions. You started this step earlier. When you complete the task, say whether the step is done or continues.",
+        "description": "Your Backend plan is done, so this block moves on. PaymentGateway with two implementations Estimated 1 h 30 min in total; it can take several sessions. You started this step earlier. When you complete the task, say whether the step is done or continues.",
         "dsaProblemId": null,
         "estimatedMinutes": 30,
         "evidence": "",
@@ -5550,19 +5581,19 @@
         "milestoneId": null,
         "ord": 0,
         "planDate": "2026-12-09",
-        "planStepId": "01a250bb-707b-763e-8715-ad4cf3308c07",
+        "planStepId": "01a266ce-cec1-765b-978b-b4b12d5e4d05",
         "priority": 2,
         "sessionMinutes": 0,
         "slot": "workday",
         "status": "todo",
-        "title": "DSA · step 4 of 18: Binary search: on arrays, on the answer, on 2D"
+        "title": "Java · step 2 of 11: Interfaces, abstract classes and polymorphism"
       },
       {
-        "category": "java",
+        "category": "dsa",
         "completedAt": null,
-        "description": "Finish by Fri 11 Dec. InsufficientBalanceException and WalletNotFoundException; decide what a caller can recover from. Estimated 45 min in total; it can take several sessions. You started this step earlier. When you complete the task, say whether the step is done or continues.",
+        "description": "Estimated 12 h in total; it can take several sessions. You started this step earlier. When you complete the task, say whether the step is done or continues.",
         "dsaProblemId": null,
-        "estimatedMinutes": 75,
+        "estimatedMinutes": 60,
         "evidence": "",
         "generated": true,
         "id": "e884aa1b-ef4e-5ded-9472-27ea6bf1fe8d",
@@ -5571,19 +5602,19 @@
         "milestoneId": null,
         "ord": 1,
         "planDate": "2026-12-09",
-        "planStepId": "01a250bb-707b-763e-8715-ad69b9ac264d",
+        "planStepId": "01a266ce-cec0-754e-8c67-2eed44286ad9",
         "priority": 1,
         "sessionMinutes": 0,
         "slot": "night",
         "status": "todo",
-        "title": "Java · step 6 of 13: Exceptions: checked vs unchecked, custom hierarchy"
+        "title": "DSA · step 4 of 18: Striver A2Z step 4: binary search"
       },
       {
-        "category": "dsa",
+        "category": "other",
         "completedAt": null,
-        "description": "Finish by Mon 21 Dec. Sheet step 4. 'Binary search on the answer' is the pattern interviews love; don't skip it. Estimated 6 h in total; it can take several sessions. You started this step earlier. When you complete the task, say whether the step is done or continues.",
+        "description": "Apply to two or three SDE-1 backend roles that fit (Java / Spring, product companies). Tailor one resume line to each, note them in your tracker, and follow up on any application older than a week.",
         "dsaProblemId": null,
-        "estimatedMinutes": 45,
+        "estimatedMinutes": 30,
         "evidence": "",
         "generated": true,
         "id": "782c99f6-c745-51c6-9b29-922c753da60a",
@@ -5592,35 +5623,35 @@
         "milestoneId": null,
         "ord": 2,
         "planDate": "2026-12-09",
-        "planStepId": "01a250bb-707b-763e-8715-ad4cf3308c07",
+        "planStepId": null,
         "priority": 1,
         "sessionMinutes": 0,
         "slot": "night",
         "status": "todo",
-        "title": "DSA · step 4 of 18: Binary search: on arrays, on the answer, on 2D"
+        "title": "Job applications"
       }
     ],
     "week": [
       {
-        "capacityMinutes": 150,
+        "capacityMinutes": 120,
         "date": "2026-12-07",
         "isFuture": false,
         "isToday": false,
         "metMinimum": true,
-        "minutes": 150,
+        "minutes": 120,
         "mode": "full"
       },
       {
-        "capacityMinutes": 150,
+        "capacityMinutes": 120,
         "date": "2026-12-08",
         "isFuture": false,
         "isToday": false,
         "metMinimum": true,
-        "minutes": 150,
+        "minutes": 120,
         "mode": "full"
       },
       {
-        "capacityMinutes": 150,
+        "capacityMinutes": 120,
         "date": "2026-12-09",
         "isFuture": false,
         "isToday": true,
@@ -5668,7 +5699,7 @@
   },
   "get_week_review": {
     "activeDays": 2,
-    "actualMinutes": 300,
+    "actualMinutes": 240,
     "independentSteps": 1,
     "nextFocus": "",
     "nextWeek": [
@@ -5736,7 +5767,7 @@
         "mode": null
       }
     ],
-    "plannedMinutes": 450,
+    "plannedMinutes": 360,
     "progressSteps": 1,
     "revisionsDone": 1,
     "revisionsDue": 22,
@@ -5751,11 +5782,19 @@
     "topics": [
       {
         "category": "java",
-        "minutes": 150
+        "minutes": 90
+      },
+      {
+        "category": "other",
+        "minutes": 60
       },
       {
         "category": "dsa",
-        "minutes": 150
+        "minutes": 60
+      },
+      {
+        "category": "backend",
+        "minutes": 30
       }
     ],
     "upcomingMilestones": [
@@ -8647,7 +8686,7 @@
     {
       "detail": "Binary search",
       "earnedOn": "2026-12-07",
-      "id": "cf9eb4b8-8fdf-53bd-ae40-a5c401133dc7",
+      "id": "c72d29b2-7f05-5a39-aeea-be6efb74ac7a",
       "kind": "independent",
       "title": "Re-solved Binary Search independently"
     },
@@ -8696,7 +8735,7 @@
     {
       "detail": "Hashing",
       "earnedOn": "2026-12-05",
-      "id": "e8c95ae4-badf-5eb1-9672-4a735356d37d",
+      "id": "00a84467-29c2-510e-ab07-d6b0d456a888",
       "kind": "independent",
       "title": "Explained Two Sum independently"
     },
@@ -8714,12 +8753,12 @@
       "confidence": 5,
       "explained": true,
       "hintsUsed": 0,
-      "id": "01a250bb-717a-70ea-b19b-fa35431fa304",
+      "id": "01a266ce-cf7a-7781-b7a9-9e665063c55a",
       "insight": "Track what you have seen with a map",
       "minutes": 35,
       "mistakes": "",
       "outcomeLabel": "Can explain independently",
-      "problemId": "01a250bb-7177-7672-8457-74e5d20b6a72",
+      "problemId": "01a266ce-cf77-72f2-a252-f218a2cd49a4",
       "solutionViewed": false,
       "solved": true
     },
@@ -8728,63 +8767,41 @@
       "confidence": 4,
       "explained": false,
       "hintsUsed": 0,
-      "id": "01a250bb-7178-76e4-a7bf-69a4168106b8",
+      "id": "01a266ce-cf78-748a-bf76-a4bc37d5ff9f",
       "insight": "Track what you have seen with a map",
       "minutes": 35,
       "mistakes": "",
       "outcomeLabel": "Solution understood",
-      "problemId": "01a250bb-7177-7672-8457-74e5d20b6a72",
+      "problemId": "01a266ce-cf77-72f2-a252-f218a2cd49a4",
       "solutionViewed": false,
       "solved": true
     }
   ],
   "list_blocks": [
     {
-      "category": "dsa",
+      "category": "backend",
       "id": "6a4fc554-e941-5737-b46f-3da7f02854b4",
       "minutes": 30,
       "ord": 0,
       "slot": "workday",
-      "title": "One DSA problem"
+      "title": "Backend engineering or interview topics"
     },
     {
-      "category": "focus",
+      "category": "alternate",
       "id": "a749092e-64f4-5e63-aa14-594d11686e7b",
-      "minutes": 75,
+      "minutes": 60,
       "ord": 1,
       "slot": "night",
-      "title": "Java, LLD or implementation"
+      "title": "Java or DSA (alternate days)"
     },
     {
-      "category": "dsa",
+      "category": "applications",
       "id": "e8e4b564-6fef-5c1a-b842-96888bafb331",
-      "minutes": 45,
+      "minutes": 30,
       "ord": 2,
       "slot": "night",
-      "title": "C++ DSA"
+      "title": "Job applications"
     }
   ],
-  "list_carryover": [
-    {
-      "category": "dsa",
-      "completedAt": null,
-      "description": "Finish by Mon 21 Dec. Sheet step 4. 'Binary search on the answer' is the pattern interviews love; don't skip it. Estimated 6 h in total; it can take several sessions. When you complete the task, say whether the step is done or continues.",
-      "dsaProblemId": null,
-      "estimatedMinutes": 45,
-      "evidence": "",
-      "generated": true,
-      "id": "de7f7db9-04a8-5c6f-92fb-45e750c6188e",
-      "learningItemId": null,
-      "manualMinutes": 0,
-      "milestoneId": null,
-      "ord": 2,
-      "planDate": "2026-12-06",
-      "planStepId": "01a250bb-707b-763e-8715-ad4cf3308c07",
-      "priority": 1,
-      "sessionMinutes": 0,
-      "slot": "night",
-      "status": "todo",
-      "title": "DSA · step 4 of 18: Binary search: on arrays, on the answer, on 2D"
-    }
-  ]
+  "list_carryover": []
 }

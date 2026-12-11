@@ -7,6 +7,7 @@ import { useQuery } from "../../lib/store";
 import type { Analytics, MyPlanView, WeekReview } from "../../lib/types";
 import { TRACK_LABEL } from "../setup/PlanUpload";
 import { HBar } from "./charts";
+import { ReadinessPanel } from "./ReadinessPanel";
 import { ReflectionForm } from "./ReflectionForm";
 import { WeekPlanner } from "./WeekPlanner";
 
@@ -148,6 +149,8 @@ export function WeeklyReview() {
         </p>
       </div>
 
+      {/* The weekly check-in starts here: ratings are about now, so only on the current week. */}
+      {isCurrent && <ReadinessPanel />}
       <Numbers r={r} />
       <Details r={r} plan={plan.data ?? null} />
 

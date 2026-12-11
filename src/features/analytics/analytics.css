@@ -131,7 +131,7 @@
 /* horizontal bars */
 .hbar {
   display: grid;
-  grid-template-columns: minmax(110px, 190px) minmax(0, 1fr) 64px;
+  grid-template-columns: minmax(110px, 190px) minmax(0, 1fr) max-content;
   align-items: center;
   gap: var(--space-3);
   padding: 5px 0;
@@ -150,6 +150,7 @@
   background: var(--accent);
 }
 .hbar-value {
+  white-space: nowrap;
   text-align: right;
   color: var(--text-2);
   font-size: var(--text-sm);

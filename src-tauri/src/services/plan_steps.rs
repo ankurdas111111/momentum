@@ -366,6 +366,7 @@ mod tests {
     #[test]
     fn a_new_upload_replaces_started_tasks_of_the_old_plan() {
         let db = Db::open_in_memory().unwrap();
+        crate::services::planner::use_classic_blocks(&db);
         let day = parse_date("2026-12-08").unwrap();
         db.tx(|tx| import(tx, CSV, day).map(|_| ())).unwrap();
         db.tx(|tx| planner::ensure_today(tx, day).map(|_| ())).unwrap();
@@ -398,6 +399,7 @@ mod tests {
     #[test]
     fn plan_drives_tasks_one_step_after_another_and_reupload_keeps_progress() {
         let db = Db::open_in_memory().unwrap();
+        crate::services::planner::use_classic_blocks(&db);
         let day = parse_date("2026-12-07").unwrap();
         db.tx(|tx| planner::ensure_today(tx, day).map(|_| ())).unwrap();
         let r = db.tx(|tx| import(tx, CSV, day)).unwrap();
@@ -434,7 +436,7 @@ mod tests {
     fn finishing_a_step_early_hands_the_rest_of_the_card_to_the_next_step() {
         use crate::services::sessions;
         let db = Db::open_in_memory().unwrap();
-        let day = parse_date("2026-12-07").unwrap();
+        let day = parse_date("2026-12-08").unwrap(); // a Java night
         db.tx(|tx| planner::ensure_today(tx, day).map(|_| ())).unwrap();
         db.tx(|tx| import(tx, "track,title,minutes\njava,Generics,60\njava,Streams,60\njava,Concurrency,60\n", day).map(|_| ()))
             .unwrap();

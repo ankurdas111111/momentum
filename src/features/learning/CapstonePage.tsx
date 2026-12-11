@@ -10,6 +10,7 @@ import { AddItemDialog } from "./AddItemDialog";
 import { ItemDrawer } from "./ItemDrawer";
 import { useOpenItem } from "./useOpenItem";
 import "./learning.css";
+import { ReferenceNote } from "../../components/ReferenceNote";
 
 // `stage` = the lowest capstone level (ladder.rs CAPSTONE) that implies the step is done, so the stage
 // label and the circles never disagree (audit 2026-12-07: "Designed" next to an empty Design circle).
@@ -149,6 +150,7 @@ export default function CapstonePage() {
           )}
         </div>
       </header>
+      <ReferenceNote />
 
       {status === "undecided" && (
         <div className="banner" role="note" style={{ marginBottom: 16 }}>

@@ -3,7 +3,7 @@ import { open, save } from "@tauri-apps/plugin-dialog";
 import { Button } from "../../components/Button";
 import { Confirm } from "../../components/Dialog";
 import { api } from "../../lib/api";
-import { dayString } from "../../lib/format";
+import { studyToday } from "../../lib/format";
 import { toast, useAction } from "../../lib/store";
 import { SectionShell } from "./SectionShell";
 
@@ -12,7 +12,7 @@ const JSON_FILTER = [{ name: "JSON", extensions: ["json"] }];
 export function DataSection() {
   const { run, busy } = useAction();
   const [restorePath, setRestorePath] = useState<string | null>(null);
-  const today = dayString(new Date());
+  const today = studyToday();
 
   const exportBackup = async () => {
     const path = await save({ defaultPath: `momentum-backup-${today}.json`, filters: JSON_FILTER });

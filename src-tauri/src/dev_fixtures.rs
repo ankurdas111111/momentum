@@ -21,8 +21,9 @@ mod tests {
         let today = parse_date("2026-12-09").unwrap(); // a Wednesday
         let dev = "device-1";
 
-        // The owner's own plan, so Analytics and My plan render real tracks.
-        db.tx(|tx| plan_steps::import(tx, include_str!("../../plan-input/sde1-plan-to-15-feb.csv"), add_days(today, -12)).map(|_| ())).unwrap();
+        // The bundled sample plan: committed, public, and enough tracks for Analytics and My plan. (A personal
+        // plan file is local only, so compiling it in broke CI and copied private text into the fixtures.)
+        db.tx(|tx| plan_steps::import(tx, plan_steps::SAMPLE_CSV, add_days(today, -12)).map(|_| ())).unwrap();
 
         // Two weeks of history: most days studied, a two-day gap, then a comeback.
         for back in (1..=12).rev() {
@@ -137,6 +138,7 @@ mod tests {
             "list_attempts": db.read(|c| dsa::attempts(c, &first_problem)).unwrap(),
             "get_analytics": db.read(|c| analytics::compute(c, today, 28)).unwrap(),
             "get_week_review": db.read(|c| review::compute(c, today, today)).unwrap(),
+        "get_readiness": db.read(|c| crate::services::readiness::view(c, today)).unwrap(),
             "list_achievements": db.read(|c| achievements::list(c, 50)).unwrap(),
             "get_preferences": db.read(prefs::load).unwrap(),
             "list_blocks": db.read(prefs::blocks).unwrap(),

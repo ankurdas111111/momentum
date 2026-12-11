@@ -7,6 +7,7 @@ import { CategoryIcon, cleanDescription, finishByOf } from "../../components/Cat
 import { Icon } from "../../components/Icon";
 import { api } from "../../lib/api";
 import { addDays, CATEGORY_LABEL, minutes } from "../../lib/format";
+import { calmTitle, firstMove } from "../../lib/calm";
 import { useAction } from "../../lib/store";
 import type { Task } from "../../lib/types";
 import { CopyPromptButton } from "../focus/CoachPromptButton";
@@ -45,8 +46,7 @@ export function TaskRow({
   timerActive,
   index = 0,
   session,
-  credit,
-  stepNote,
+  step,
 }: {
   task: Task;
   today: string;
@@ -56,10 +56,8 @@ export function TaskRow({
   index?: number;
   /** "Session 1 of 2" when one plan step fills more than one block today. */
   session?: string;
-  /** Extra minutes from an earlier card of this track, already taken off this one. */
-  credit?: number;
-  /** How much of this card's plan step is already done, e.g. "40 of 60 min done · 20 min left". */
-  stepNote?: string;
+  /** How far this card's plan step has got (earlier sessions and carried-over minutes included). */
+  step?: StepBar;
 }) {
   const { complete } = useApp();
   const { run, busy } = useAction();
@@ -128,23 +126,32 @@ export function TaskRow({
       </button>
       <CategoryIcon category={task.category} />
       <div className="grow">
-        <div className="task-title">{task.title}</div>
+        <div className="task-title" title={task.title !== calmTitle(task.title) ? task.title : undefined}>
+          {calmTitle(task.title)}
+        </div>
         <div className="task-meta">
           <span className="cat-chip">{CATEGORY_LABEL[task.category]}</span>
-          <span className="num">{minutes(task.estimatedMinutes)} planned</span>
+          <span className="num">{minutes(task.estimatedMinutes)}{done ? " planned" : ""}</span>
           {session && <span>{session}</span>}
-          {!done && credit ? <span className="credit-chip">{minutes(credit)} done earlier counted here</span> : null}
-          {!done && stepNote ? <span className="credit-chip num">{stepNote}</span> : null}
-          {!done && finishByOf(task.description) && <span className="due-chip">by {finishByOf(task.description)}</span>}
+          {!done && finishByOf(task.description) && <span className="due-text">due {finishByOf(task.description)}</span>}
           {spent > 0 && <span className="num">{minutes(spent)} spent</span>}
           {skipped && <span>Skipped today</span>}
           {task.priority === 1 && !done && <span>High priority</span>}
         </div>
+        {!done && !skipped && step && <StepLine step={step} />}
         {done && task.evidence && (
           <div className="evidence-line selectable">“{task.evidence}”</div>
         )}
-        {!done && !skipped && task.description && (
-          <div className="task-desc">{cleanDescription(task.description)}</div>
+        {!done && !skipped && (firstMove(task) || (!task.planStepId && task.description)) && (
+          <div className="task-desc">
+            {firstMove(task) ? (
+              <>
+                <span className="first-move">Start with:</span> {firstMove(task)}
+              </>
+            ) : (
+              cleanDescription(task.description)
+            )}
+          </div>
         )}
       </div>
       {!done && !skipped && (
@@ -171,6 +178,39 @@ export function TaskRow({
           onClose={() => setDeleting(false)}
         />
       )}
+    </div>
+  );
+}
+
+export type StepBar = {
+  /** Minutes on the step so far, carried-over minutes included. */
+  done: number;
+  /** The step's estimate. */
+  total: number;
+  /** Extra minutes from the card that finished the previous step. */
+  carried: number;
+  /** The next step, when this card is long enough to reach it. */
+  then: string | null;
+};
+
+/** A slim bar in the track's colour and one quiet caption. No step totals on Today (owner feedback 2026-12-11). */
+function StepLine({ step }: { step: StepBar }) {
+  const pct = step.total > 0 ? Math.min(100, Math.round((step.done / step.total) * 100)) : 0;
+  const parts = [
+    step.done >= step.total ? "Step time reached" : step.done > 0 ? `${pct}% of this step` : null,
+    step.carried > 0 ? `${minutes(step.carried)} carried over` : null,
+    step.then ? `then ${step.then}` : null,
+  ].filter(Boolean);
+  const text = parts.join(" · ");
+  if (!text && step.done <= 0) return null;
+  return (
+    <div className="step-line" title={text}>
+      {step.done > 0 && (
+        <span className="step-bar" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Step progress">
+          <span style={{ width: `${pct}%` }} />
+        </span>
+      )}
+      <span className="xs num step-caption">{text}</span>
     </div>
   );
 }

@@ -187,3 +187,10 @@
   color: var(--warn);
   font-size: var(--text-sm);
 }
+
+/* "When your day ends" note (2026-12-08). */
+.day-end-note {
+  max-width: 68ch;
+  margin: 2px 0 var(--space-4);
+  line-height: 1.55;
+}

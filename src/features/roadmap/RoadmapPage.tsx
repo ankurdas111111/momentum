@@ -8,6 +8,7 @@ import { useOpenItem } from "../learning/useOpenItem";
 import "../learning/learning.css";
 import { MilestoneCard } from "./MilestoneCard";
 import "./roadmap.css";
+import { ReferenceNote } from "../../components/ReferenceNote";
 
 /** The milestone to expand by default: first unfinished, unlocked one in the current phase. */
 function currentMilestoneId(phases: PhaseView[]): string | null {
@@ -38,6 +39,7 @@ export default function RoadmapPage() {
           </p>
         </div>
       </header>
+      <ReferenceNote />
 
       {data.map((phase) => {
         const met = phase.milestones.filter((m) => m.progress.status === "met").length;

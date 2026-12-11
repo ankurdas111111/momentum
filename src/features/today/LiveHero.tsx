@@ -6,6 +6,7 @@ import { cleanDescription, finishByOf } from "../../components/CategoryIcon";
 import { useSessionClock } from "../../hooks/useSessionClock";
 import { api } from "../../lib/api";
 import { clock, minutes } from "../../lib/format";
+import { calmTitle, firstMove } from "../../lib/calm";
 import { stepInfo } from "../../lib/steps";
 import { useAction } from "../../lib/store";
 import type { Task, TodayView } from "../../lib/types";
@@ -25,6 +26,20 @@ export function LiveHero({ view }: { view: TodayView }) {
   const left = Math.max(0, planned - elapsed);
   const step = stepInfo(view, task?.id, Math.floor(elapsed / 60));
   const stepDone = !!step && step.left <= 0 && !!step.nextTitle;
+  // One status line instead of the description plus a step line (audit 2026-12-09, F-DENSITY-livehero-01).
+  const due = task ? finishByOf(task.description) : null;
+  // Step totals only when they matter in this session: reached, or ending before the timer (owner feedback 2026-12-11).
+  const stepText = !step
+    ? null
+    : step.left <= 0
+      ? `Step time reached${step.nextTitle ? ` · next: ${step.nextTitle}` : ""}`
+      : step.left * 60 < left
+        ? `This step ends in ${minutes(step.left)}${step.nextTitle ? ` · then ${step.nextTitle}` : ""}`
+        : null;
+  const first = task ? firstMove(task) : null;
+  const status = [stepText ?? (first ? `Start with: ${first}` : task?.description && !task.planStepId ? cleanDescription(task.description) : null), due ? `due ${due}` : null]
+    .filter(Boolean)
+    .join(" · ");
   return (
     <section className={`live-hero cat-${task?.category ?? "other"} ${running ? "is-running" : ""} ${over ? "is-over" : ""}`} aria-label="Session in progress">
       <div className="live-ring">
@@ -36,20 +51,14 @@ export function LiveHero({ view }: { view: TodayView }) {
       </div>
       <div className="grow live-body">
         <span className="eyebrow">{running ? "In focus now" : "Paused"}</span>
-        <h2 className="live-title">{s.taskTitle}</h2>
-        {task?.description && <p className="small muted live-desc selectable">{cleanDescription(task.description)}</p>}
-        {task && finishByOf(task.description) && <span className="due-chip xs">Step due {finishByOf(task.description)}</span>}
-        {step && (
-          <p className="xs muted num live-step">
-            {step.left > 0
-              ? `Step: ${minutes(step.logged)} of ${minutes(step.stepMinutes)} done · ${minutes(step.left)} left${
-                  step.nextTitle && step.left * 60 < left ? `, then ${step.nextTitle}` : ""
-                }`
-              : `Step estimate reached (${minutes(step.stepMinutes)})${step.nextTitle ? `. Next: ${step.nextTitle}` : ""}`}
+        <h2 className="live-title" title={s.taskTitle}>{calmTitle(s.taskTitle)}</h2>
+        {status && (
+          <p className="small muted num live-status truncate" title={task?.description ? cleanDescription(task.description) : status}>
+            {status}
           </p>
         )}
         {obstacle && <p className="xs muted">Watch out for: {obstacle}</p>}
-        <div className="row" style={{ marginTop: 10 }}>
+        <div className="live-actions">
           {running ? (
             <Button icon="pause" disabled={busy} onClick={() => run(() => api.pauseFocus())}>
               Pause
@@ -65,7 +74,7 @@ export function LiveHero({ view }: { view: TodayView }) {
             </Button>
           )}
           {task && (
-            <Button variant={over && !stepDone ? "primary" : "default"} icon="check" onClick={() => complete(task)}>
+            <Button variant={stepDone ? "ghost" : over ? "primary" : "default"} icon="check" onClick={() => complete(task)}>
               Complete
             </Button>
           )}
@@ -96,7 +105,7 @@ export function EveningCard({ view, tasks, finishBy, onDone }: { view: TodayView
         {tasks.map((t) => (
           <li key={t.id} className={`cat-${t.category}`}>
             <span className="evening-dot" aria-hidden />
-            <span className="grow">{t.title}</span>
+            <span className="grow">{calmTitle(t.title)}</span>
             <span className="xs muted num">{minutes(t.estimatedMinutes)}</span>
             {t.planStepId && finishBy.get(t.planStepId) && <span className="due-chip xs">by {finishBy.get(t.planStepId)}</span>}
           </li>

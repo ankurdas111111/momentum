@@ -43,7 +43,7 @@ target date, and how many minutes a day it takes to get back on track.
 |---|---|
 | 🎯 **A plan for today, not a to-do list** | Your uploaded plan becomes the day's blocks: **Workday** (1 task), **Any time** (1 task), **Night** (2 tasks). Pick **Low**, **Normal** or **High** for the day and the plan resizes. Low drops the workday task and puts all the time into the night. |
 | ⏱️ **Focus timer that won't let you drift** | Start, pause, stop, complete. When time is up, a full-screen panel makes you choose: complete, keep going, take a break, or **finish this step and start the next one** in the same block. |
-| ➕ **Extra effort counts** | Minutes past the plan earn **double XP**, and extra time on one card shortens the next card of the same track, so finishing faster actually moves you forward. |
+| ➕ **Extra effort counts** | Minutes past the plan earn **double XP** and count toward the next step of that track, so extra effort finishes your plan sooner while every card keeps its full time. |
 | 📍 **Steps carry over truthfully** | A step you're part-way through shows "40 of 60 min done · 20 min left" the next day, and the leftover minutes flow into the next step. The day's total never changes. |
 | ✅ **Evidence, not checkboxes** | Completing asks what you produced or can now explain. Plan steps default to "continue" until the time logged nears the estimate, so the plan never moves ahead silently. |
 | 📈 **Analytics that explain** | Plan % done, hours studied, projected finish date at your 7-day pace, and per-track verdicts (**Strong** / **Needs attention**) with the evidence behind them. Weekly review included. |

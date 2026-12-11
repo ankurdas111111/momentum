@@ -3,9 +3,9 @@
 //! Generated task ids are derived from (date, block), so two devices planning the same day
 //! produce the same rows and sync merges them.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::HashSet;
 
-use chrono::NaiveDate;
+use chrono::{Datelike, NaiveDate};
 use rusqlite::{params, Connection, OptionalExtension, Transaction};
 
 use crate::db::{kv_get, kv_set, KvTable};
@@ -90,7 +90,8 @@ pub fn scale_blocks(blocks: &[ScheduleBlock], mode: StudyMode, cap: &Capacity) -
             let focus = blocks
                 .iter()
                 .filter(|b| b.category != "review")
-                .max_by_key(|b| b.minutes)
+                // Study before job applications; the main track wins a tie (default blocks are all 30 min).
+                .max_by_key(|b| (b.category != "applications", b.minutes, matches!(b.category.as_str(), "focus" | "alternate")))
                 .unwrap_or(&blocks[0]);
             match review {
                 Some(r) if target >= 15 => vec![as_planned(focus, target - 5), as_planned(r, 5)],
@@ -150,7 +151,7 @@ pub fn ensure_plan(tx: &Transaction, day: NaiveDate, mode: Option<StudyMode>) ->
 }
 
 /// Bumped when the way task content is chosen changes; today's untouched tasks are then re-chosen once.
-const PLANNER_REV: &str = "10";
+const PLANNER_REV: &str = "20";
 
 /// Creates the plan (if needed) and its tasks (once per device per day).
 pub fn ensure_today(tx: &Transaction, day: NaiveDate) -> AppResult<PlanRow> {
@@ -160,16 +161,30 @@ pub fn ensure_today(tx: &Transaction, day: NaiveDate) -> AppResult<PlanRow> {
         // Rev 5: an untouched default schedule moves to one workday task. Rev 6: and drops the night review.
         // Rev 7: one task per block (no "(more time)" slices). Rev 8: started tasks left pointing at an
         // uploaded-away plan step follow the new plan. Rev 9: dropped blocks lose tasks with only an
-        // accidental Start. Rev 10: started tasks also shrink with the day. Each bump re-fits today once.
+        // accidental Start. Rev 10: started tasks also shrink with the day. Rev 11: a finished block hands its unused
+        // minutes to the next step of its track. Rev 12: an accidental Start no longer locks a card's size or blocks
+        // extra-time credit. Rev 13: extra time counts toward the next step, never shortens a card. Each bump
+        // re-fits today once. Rev 14: an untouched default Normal day becomes 2 h (owner request 2026-12-10).
+        // Rev 15: one 45-min DSA session, 1 h main track, 15 min backend / interview in the workday.
+        // Rev 16: main track 45 min, backend 30 min. Rev 17: Java and DSA on alternate nights (1 h), plus
+        // 30 min of job applications. Rev 18: 30 min DSA revision nightly + 30 min Java or LLD on alternate days.
+        // Rev 19: back to rev 17 (owner request 2026-12-11). Rev 20: Java on even day numbers (10 Dec = Java).
         prefs::upgrade_default_blocks(tx)?;
+        prefs::upgrade_default_capacity(tx)?;
     }
     if !plan.generated {
         generate(tx, day, plan.mode, false)?;
         tx.execute("UPDATE daily_plans SET generated = 1 WHERE id = ?1", [&plan.id])?;
+        // A weekly day off opens empty, and its total says so.
+        if crate::services::day_level::is_rest(tx, day)? && plan.capacity_minutes != 0 {
+            store::update(tx, "daily_plans", &plan.id, fields! {"capacity_minutes" => 0})?;
+            plan.capacity_minutes = 0;
+        }
     } else if !rev_current {
         // Day lengths may have changed with the planner (rev 3-4: fixed Low / Normal minutes).
         let high = crate::services::day_level::is_high(tx, day)?;
-        let capacity = prefs::capacity_for(tx, plan.mode)? + if high { crate::services::day_level::HIGH_EXTRA_MINUTES } else { 0 };
+        let rest = crate::services::day_level::is_rest(tx, day)?;
+        let capacity = if rest { 0 } else { prefs::capacity_for(tx, plan.mode)? + if high { crate::services::day_level::HIGH_EXTRA_MINUTES } else { 0 } };
         if capacity != plan.capacity_minutes {
             store::update(tx, "daily_plans", &plan.id, fields! {"capacity_minutes" => capacity})?;
             plan.capacity_minutes = capacity;
@@ -262,8 +277,23 @@ fn content_fields(c: Choice) -> store::Fields {
 fn generate(tx: &Transaction, day: NaiveDate, mode: StudyMode, refresh: bool) -> AppResult<()> {
     restore_auto_skipped(tx, day)?;
     let blocks = prefs::blocks(tx)?;
-    let planned = scale_blocks(&blocks, mode, &prefs::capacity(tx)?);
-    let keep: HashSet<String> = planned.iter().map(|b| task_id(day, &b.block_id)).collect();
+    let planned = if crate::services::day_level::is_rest(tx, day)? {
+        Vec::new()
+    } else if prefs::is_menu(tx)? {
+        // Menu days (decision 0001) pre-assign only the daily job applications; study is picked from the menu.
+        if mode == StudyMode::Minimum {
+            Vec::new()
+        } else {
+            blocks
+                .iter()
+                .filter(|b| b.category == "applications")
+                .map(|b| PlannedBlock { block_id: b.id.clone(), slot: b.slot, category: b.category.clone(), title: b.title.clone(), minutes: b.minutes })
+                .collect()
+        }
+    } else {
+        scale_blocks(&blocks, mode, &prefs::capacity(tx)?)
+    };
+    let keep: HashSet<String> = planned.iter().flat_map(|b| [task_id(day, &b.block_id), continuation_id(day, &b.block_id)]).collect();
     // Untouched tasks being re-chosen must not hold on to their current items.
     let mut replaceable = HashSet::new();
     if refresh {
@@ -342,47 +372,62 @@ fn generate(tx: &Transaction, day: NaiveDate, mode: StudyMode, refresh: bool) ->
     fit_to_day(tx, day, &planned)
 }
 
-/// Moves each finished task's extra minutes onto the next not-started cards of its track (Workday, Any time,
-/// Night order). Returns the minutes taken off those cards.
-fn credit_extra_time(tx: &Transaction, day: NaiveDate) -> AppResult<i32> {
-    let mut st = tx.prepare(
-        "SELECT t.category,
-                COALESCE((SELECT SUM(s.accumulated_seconds) FROM study_sessions s
-                          WHERE s.task_id = t.id AND s.deleted_at IS NULL AND s.state IN ('completed','stopped')), 0) / 60
-                  + t.manual_minutes - t.estimated_minutes
-         FROM tasks t WHERE t.plan_date = ?1 AND t.deleted_at IS NULL AND t.status = 'done'",
-    )?;
-    let mut extra: HashMap<String, i32> = HashMap::new();
-    for row in st.query_map([date_str(day)], |r| Ok((r.get::<_, String>(0)?, r.get::<_, i32>(1)?)))? {
-        let (cat, over) = row?;
-        if over > 0 {
-            *extra.entry(cat).or_default() += over;
+
+/// The card that carries on a finished block's track with the block's unused minutes.
+pub fn continuation_id(day: NaiveDate, block_id: &str) -> String {
+    stable_id(&format!("cont:{}:{block_id}", date_str(day)))
+}
+
+/// Keeps a block's continuation card in step with the minutes its finished task left unused (owner report
+/// 2026-12-08: night tasks finished on a Low day, then Normal showed 1 h 30 min instead of 2 h 30 min). The card
+/// works on the track's next plan step. Started or finished continuations are left alone; an untouched one is
+/// resized, refreshed, or removed when nothing is left to hand on.
+fn sync_continuation(tx: &Transaction, day: NaiveDate, b: &PlannedBlock, done_task: &str, left: i32) -> AppResult<()> {
+    let id = continuation_id(day, &b.block_id);
+    let row: Option<Option<String>> = tx.query_row("SELECT deleted_at FROM tasks WHERE id = ?1", [&id], |r| r.get(0)).optional()?;
+    let live = matches!(row, Some(None));
+    if live && !untouched(tx, &id)? {
+        return Ok(());
+    }
+    let track: Option<String> = tx
+        .query_row(
+            "SELECT ps.track FROM tasks t JOIN plan_steps ps ON ps.id = t.plan_step_id WHERE t.id = ?1",
+            [done_task],
+            |r| r.get(0),
+        )
+        .optional()?;
+    let next = match &track {
+        Some(t) => plan_steps::current(tx, t)?.is_some(),
+        None => false,
+    };
+    let user_deleted = kv_get(tx, KvTable::Meta, &format!("userDeleted:{id}"))?.is_some();
+    if left < 10 || !next || user_deleted {
+        if live {
+            store::soft_delete(tx, "tasks", &id)?;
+        }
+        return Ok(());
+    }
+    let track = track.unwrap_or_default();
+    let c = plan_step_choice(tx, &track)?;
+    let step = c.plan_step_id.clone();
+    let ord: i32 = tx.query_row("SELECT ord + 100 FROM tasks WHERE id = ?1", [done_task], |r| r.get(0))?;
+    let mut f = content_fields(c);
+    f.extend(fields! {"estimated_minutes" => left, "status" => "todo"});
+    match row {
+        None => {
+            f.extend(fields! {
+                "priority" => if b.slot == Slot::Night { 1 } else { 2 }, "plan_date" => date_str(day), "slot" => b.slot.as_str(),
+                "ord" => ord, "source" => "generated", "evidence" => "", "manual_minutes" => 0
+            });
+            store::insert(tx, "tasks", &id, f)?;
+        }
+        Some(Some(_)) => store::restore(tx, "tasks", &id, f)?,
+        Some(None) => {
+            store::update(tx, "tasks", &id, f)?;
         }
     }
-    drop(st);
-    if extra.is_empty() {
-        return Ok(0);
-    }
-    let mut st = tx.prepare(
-        "SELECT t.id, t.category, t.estimated_minutes FROM tasks t
-         WHERE t.plan_date = ?1 AND t.deleted_at IS NULL AND t.status = 'todo' AND t.source = 'generated'
-           AND NOT EXISTS (SELECT 1 FROM study_sessions s WHERE s.task_id = t.id AND s.deleted_at IS NULL AND s.state != 'abandoned')
-         ORDER BY CASE t.slot WHEN 'workday' THEN 0 WHEN 'any' THEN 1 ELSE 2 END, t.ord",
-    )?;
-    let cards: Vec<(String, String, i32)> =
-        st.query_map([date_str(day)], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))?.collect::<Result<_, _>>()?;
-    drop(st);
-    let mut total = 0;
-    for (id, cat, est) in cards {
-        let Some(left) = extra.get_mut(&cat).filter(|l| **l > 0) else { continue };
-        let take = (*left).min(est - 5).max(0);
-        if take > 0 {
-            store::update(tx, "tasks", &id, fields! {"estimated_minutes" => est - take})?;
-            *left -= take;
-            total += take;
-        }
-    }
-    Ok(total)
+    tx.execute("UPDATE tasks SET plan_step_id = ?1 WHERE id = ?2", params![step, id])?;
+    Ok(())
 }
 
 fn topup_id(day: NaiveDate, block_id: &str) -> String {
@@ -432,7 +477,11 @@ fn fit_to_day(tx: &Transaction, day: NaiveDate, planned: &[PlannedBlock]) -> App
     let load = |id: &str| -> AppResult<Option<Row>> {
         Ok(tx
             .query_row(
-                "SELECT t.estimated_minutes, t.status = 'done' OR EXISTS (SELECT 1 FROM study_sessions s WHERE s.task_id = t.id AND s.deleted_at IS NULL AND s.state != 'abandoned'),
+                // An accidental Start (under a minute, no timer running) doesn't lock a task's size.
+                "SELECT t.estimated_minutes,
+                        t.status = 'done'
+                          OR EXISTS (SELECT 1 FROM study_sessions s WHERE s.task_id = t.id AND s.deleted_at IS NULL AND s.state IN ('running','paused'))
+                          OR COALESCE((SELECT SUM(s.accumulated_seconds) FROM study_sessions s WHERE s.task_id = t.id AND s.deleted_at IS NULL AND s.state != 'abandoned'), 0) >= 60,
                         t.status = 'done'
                  FROM tasks t WHERE t.id = ?1 AND t.deleted_at IS NULL AND t.status != 'skipped'",
                 [id],
@@ -459,16 +508,40 @@ fn fit_to_day(tx: &Transaction, day: NaiveDate, planned: &[PlannedBlock]) -> App
                 store::update(tx, "tasks", &m.id, fields! {"estimated_minutes" => size})?;
             }
         }
+        // A finished task grows to cover time studied past its size, up to the block; what the block still has
+        // goes to the next step of its track. A day that grows after the block is done keeps its full length.
+        let mut left = 0;
+        if let Some(m) = main.as_ref().filter(|m| m.done) {
+            let logged: i32 = tx.query_row(
+                "SELECT (COALESCE((SELECT SUM(accumulated_seconds) FROM study_sessions s WHERE s.task_id = t.id AND s.deleted_at IS NULL AND s.state != 'abandoned'), 0) + 59) / 60 + t.manual_minutes
+                 FROM tasks t WHERE t.id = ?1",
+                [&m.id],
+                |r| r.get(0),
+            )?;
+            let used = m.estimated.max(b.minutes.min((logged + 4) / 5 * 5));
+            if used != m.estimated {
+                store::update(tx, "tasks", &m.id, fields! {"estimated_minutes" => used})?;
+            }
+            left = b.minutes - used;
+        }
+        let done_id = main.as_ref().filter(|m| m.done).map(|m| m.id.clone());
+        match done_id {
+            Some(id) => sync_continuation(tx, day, b, &id, left)?,
+            None => {
+                let cont = continuation_id(day, &b.block_id);
+                if load(&cont)?.is_some_and(|t| !t.locked) {
+                    store::soft_delete(tx, "tasks", &cont)?;
+                }
+            }
+        }
         let top = topup_id(day, &b.block_id);
         if load(&top)?.is_some_and(|t| !t.locked) {
             store::soft_delete(tx, "tasks", &top)?;
         }
     }
 
-    // Extra time on a finished task fills the next card of the same track today (owner request 2026-12-08):
-    // 50 minutes on a 30-minute DSA card makes the night DSA card 20 minutes shorter. Recomputed on every
-    // fit, so replans keep it; each card keeps at least 5 minutes.
-    let credited = credit_extra_time(tx, day)?;
+    // Extra time on a finished card no longer shortens the next card: it counts toward the track's next plan
+    // step instead (progress::forward_credit), so every card keeps its full length (owner request 2026-12-09).
 
     // Fit what is not started yet into what is left of the day.
     let target: i32 = planned.iter().map(|b| b.minutes).sum();
@@ -489,7 +562,7 @@ fn fit_to_day(tx: &Transaction, day: NaiveDate, planned: &[PlannedBlock]) -> App
         [date_str(day)],
         |r| r.get(0),
     )?;
-    let fixed: i32 = rows.iter().filter(|r| r.locked).map(|r| r.estimated).sum::<i32>() + skipped + credited;
+    let fixed: i32 = rows.iter().filter(|r| r.locked).map(|r| r.estimated).sum::<i32>() + skipped;
     let flex: Vec<&Row> = rows.iter().filter(|r| !r.locked).collect();
     let natural: i32 = flex.iter().map(|r| r.estimated).sum();
     let left = target - fixed;
@@ -520,6 +593,33 @@ fn fit_to_day(tx: &Transaction, day: NaiveDate, planned: &[PlannedBlock]) -> App
         store::update(tx, "tasks", &r.id, fields! {"estimated_minutes" => m})?;
     }
     Ok(())
+}
+
+/// Tests about plans, pacing or capstone use Java and DSA every night instead of the alternating default.
+#[cfg(test)]
+pub(crate) fn use_classic_blocks(db: &crate::db::Db) {
+    db.tx(|tx| {
+        // A title no earlier default uses, so the default-schedule upgrade leaves it alone.
+        tx.execute("UPDATE schedule_blocks SET category = 'focus', title = 'Main track', minutes = 45 WHERE category = 'alternate'", [])?;
+        tx.execute("UPDATE schedule_blocks SET category = 'dsa', title = 'C++ DSA', minutes = 45 WHERE category = 'applications'", [])?;
+        Ok(())
+    })
+    .unwrap();
+}
+
+/// Title of the daily job-applications task; progress::pace leaves these minutes out of study pace.
+pub const JOB_APPLICATIONS_TITLE: &str = "Job applications";
+
+fn job_applications_choice() -> Choice {
+    Choice {
+        title: JOB_APPLICATIONS_TITLE.into(),
+        description: "Apply to two or three SDE-1 backend roles that fit (Java / Spring, product companies). Tailor one resume line to each, note them in your tracker, and follow up on any application older than a week.".into(),
+        category: TaskCategory::Other,
+        milestone_id: None,
+        learning_item_id: None,
+        dsa_problem_id: None,
+        plan_step_id: None,
+    }
 }
 
 pub struct Choice {
@@ -579,8 +679,22 @@ impl<'a> Chooser<'a> {
     }
 
     fn pick(&mut self, b: &PlannedBlock) -> AppResult<Choice> {
+        if b.category == "applications" {
+            return Ok(job_applications_choice());
+        }
+        // Java and DSA on alternate days (owner request 2026-12-11): DSA on odd day numbers, the main track
+        // (Java, then LLD / Spring...) on even ones, so study day Thu 10 Dec 2026 is Java; whichever is finished
+        // hands its days to the other.
+        let category = if b.category == "alternate" {
+            let dsa_day = self.day.num_days_from_ce() % 2 == 1;
+            let dsa_left = plan_steps::current(self.tx, "dsa")?.is_some() || !plan_steps::has_track(self.tx, "dsa")?;
+            let focus_left = plan_steps::focus_track(self.tx)?.is_some();
+            if (dsa_day && dsa_left) || !focus_left { "dsa" } else { "focus" }
+        } else {
+            b.category.as_str()
+        };
         // The user's uploaded plan wins for its tracks: one step after another.
-        let track = match b.category.as_str() {
+        let track = match category {
             "review" => None,
             // With every other track finished, the night focus block goes to DSA.
             "focus" => match plan_steps::focus_track(self.tx)? {
@@ -595,7 +709,7 @@ impl<'a> Chooser<'a> {
                 return plan_step_choice(self.tx, &t);
             }
         }
-        let kinds: Vec<ItemKind> = match b.category.as_str() {
+        let kinds: Vec<ItemKind> = match category {
             "dsa" => return self.pick_dsa(),
             "review" => return self.review(),
             "java" => vec![ItemKind::Java],
@@ -898,12 +1012,12 @@ mod tests {
 
     #[test]
     fn modes_scale_to_capacity() {
-        let cap = Capacity { reduced: 90, minimum: 25, normal: 150 };
+        let cap = Capacity { reduced: 90, minimum: 25, normal: 120 };
         let sum = |v: Vec<PlannedBlock>| v.iter().map(|b| b.minutes).sum::<i32>();
         let normal = scale_blocks(&blocks(), StudyMode::Full, &cap);
         assert_eq!(normal.len(), 3, "Normal keeps every block");
-        assert_eq!(sum(normal.clone()), 150);
-        assert_eq!(normal.iter().map(|b| b.minutes).collect::<Vec<_>>(), blocks().iter().map(|b| b.minutes).collect::<Vec<_>>(), "the default schedule is already 150");
+        assert_eq!(sum(normal.clone()), 120);
+        assert_eq!(normal.iter().map(|b| b.minutes).collect::<Vec<_>>(), blocks().iter().map(|b| b.minutes).collect::<Vec<_>>(), "the default schedule is already 120");
         let bigger = Capacity { normal: 180, ..cap.clone() };
         assert_eq!(sum(scale_blocks(&blocks(), StudyMode::Full, &bigger)), 180);
         let reduced = scale_blocks(&blocks(), StudyMode::Reduced, &cap);
@@ -911,17 +1025,18 @@ mod tests {
         assert!(reduced.iter().all(|b| b.slot == Slot::Night));
         assert_eq!(sum(reduced.clone()), 90);
         let low60 = scale_blocks(&blocks(), StudyMode::Reduced, &Capacity { reduced: 60, ..cap.clone() });
-        assert_eq!(low60.iter().map(|b| (b.category.as_str(), b.minutes)).collect::<Vec<_>>(), vec![("focus", 35), ("dsa", 25)]);
+        assert_eq!(low60.iter().map(|b| (b.category.as_str(), b.minutes)).collect::<Vec<_>>(), vec![("alternate", 40), ("applications", 20)]);
         assert!(reduced.iter().all(|b| b.minutes >= 5));
         let min = scale_blocks(&blocks(), StudyMode::Minimum, &cap);
         assert_eq!(min.len(), 1, "no review block in the default");
-        assert_eq!(min[0].category, "focus");
+        assert_eq!(min[0].category, "alternate", "a Minimum day keeps the study block");
         assert_eq!(sum(min), 25);
     }
 
     #[test]
     fn today_is_generated_once_with_concrete_content() {
         let db = Db::open_in_memory().unwrap();
+        crate::services::planner::use_classic_blocks(&db);
         let day = parse_date("2026-12-07").unwrap();
         db.tx(|tx| ensure_today(tx, day).map(|_| ())).unwrap();
         db.tx(|tx| ensure_today(tx, day).map(|_| ())).unwrap();
@@ -929,10 +1044,42 @@ mod tests {
         assert_eq!(list.len(), 3, "one workday task, two at night");
         assert!(list.iter().all(|t| t.category != TaskCategory::Review), "no review task by default");
         assert_eq!(list.iter().filter(|t| t.slot == Slot::Workday).count(), 1);
-        assert_eq!(list.iter().map(|t| t.estimated_minutes).sum::<i32>(), 150, "a Normal day");
+        assert_eq!(list.iter().map(|t| t.estimated_minutes).sum::<i32>(), 120, "a Normal day is 2 h");
         assert!(list.iter().any(|t| t.title.starts_with("Java: ")), "{:?}", list.iter().map(|t| &t.title).collect::<Vec<_>>());
         let linked: HashSet<_> = list.iter().filter_map(|t| t.learning_item_id.clone()).collect();
         assert_eq!(linked.len(), list.iter().filter(|t| t.learning_item_id.is_some()).count(), "no item assigned twice");
+    }
+
+    #[test]
+    fn java_and_dsa_alternate_nights_and_job_applications_are_daily() {
+        // Owner request 2026-12-11: one hour of Java or DSA on alternate days, 30 min of job applications daily.
+        let db = Db::open_in_memory().unwrap();
+        let d1 = parse_date("2026-12-11").unwrap();
+        let d2 = crate::util::add_days(d1, 1);
+        db.tx(|tx| plan_steps::import(tx, "track,title,minutes\ndsa,Basics,60\ndsa,Sorting,60\njava,Baseline,60\njava,Classes,60\nbackend,SQL,60\n", d1).map(|_| ())).unwrap();
+        let mut study = Vec::new();
+        for d in [d1, d2] {
+            db.tx(|tx| ensure_today(tx, d).map(|_| ())).unwrap();
+            let list = db.read(|c| tasks::for_date(c, d)).unwrap();
+            assert_eq!(list.iter().map(|t| t.estimated_minutes).sum::<i32>(), 120, "a Normal day is 2 h");
+            let apps = list.iter().find(|t| t.title == JOB_APPLICATIONS_TITLE).expect("job applications every day");
+            assert_eq!((apps.slot, apps.estimated_minutes, apps.category), (Slot::Night, 30, TaskCategory::Other));
+            let main = list.iter().find(|t| t.slot == Slot::Night && t.title != JOB_APPLICATIONS_TITLE).unwrap();
+            assert_eq!(main.estimated_minutes, 60);
+            study.push(main.category);
+            assert!(list.iter().any(|t| t.slot == Slot::Workday && t.category == TaskCategory::Backend));
+        }
+        study.sort_by_key(|c| c.as_str());
+        assert_eq!(study, vec![TaskCategory::Dsa, TaskCategory::Java], "one day DSA, the next Java");
+
+        // Time on job applications is not study pace.
+        let apps = db.read(|c| tasks::for_date(c, d1)).unwrap().into_iter().find(|t| t.title == JOB_APPLICATIONS_TITLE).unwrap();
+        let input = CompleteTaskInput { task_id: apps.id, evidence: "Applied to three roles".into(), manual_minutes: 30, topic_outcome: None, dsa_position: None, start_next: None };
+        db.tx(|tx| tasks::complete(tx, "dev", &input, d1, chrono::Utc::now()).map(|_| ())).unwrap();
+        let all = db.read(|c| crate::services::sessions::minutes_by_date(c, d1, d1)).unwrap();
+        let study_only = db.read(|c| crate::services::sessions::study_minutes_by_date(c, d1, d1)).unwrap();
+        assert_eq!(all.get(&date_str(d1)).copied(), Some(30));
+        assert_eq!(study_only.get(&date_str(d1)).copied().unwrap_or(0), 0);
     }
 
     #[test]
@@ -941,13 +1088,14 @@ mod tests {
         let day = parse_date("2026-12-07").unwrap();
         db.tx(|tx| ensure_today(tx, day).map(|_| ())).unwrap();
         let dsa: Vec<_> = db.read(|c| tasks::for_date(c, day)).unwrap().into_iter().filter(|t| t.category == TaskCategory::Dsa).collect();
-        assert_eq!(dsa.len(), 2);
+        assert_eq!(dsa.len(), 1, "one 45-min DSA session a day");
         assert!(dsa.iter().all(|t| t.title == "DSA: Striver's A2Z sheet" && t.dsa_problem_id.is_none()));
     }
 
     #[test]
     fn java_follows_the_users_pace() {
         let db = Db::open_in_memory().unwrap();
+        crate::services::planner::use_classic_blocks(&db);
         let day = parse_date("2026-12-07").unwrap();
         db.tx(|tx| ensure_today(tx, day).map(|_| ())).unwrap();
         let java = |db: &Db, d: NaiveDate| -> Vec<Task> {
@@ -997,10 +1145,10 @@ mod tests {
         db.tx(|tx| ensure_today(tx, day).map(|_| ())).unwrap();
         let blocks = db.read(prefs::blocks).unwrap();
         assert_eq!(blocks.iter().map(|b| (b.slot.as_str(), b.category.as_str(), b.minutes)).collect::<Vec<_>>(),
-            vec![("workday", "dsa", 30), ("night", "focus", 75), ("night", "dsa", 45)]);
+            vec![("workday", "backend", 30), ("night", "alternate", 60), ("night", "applications", 30)]);
         let list = db.read(|c| tasks::for_date(c, day)).unwrap();
         assert_eq!(list.iter().filter(|t| t.slot == Slot::Workday).count(), 1);
-        assert_eq!(list.iter().map(|t| t.estimated_minutes).sum::<i32>(), 150);
+        assert_eq!(list.iter().map(|t| t.estimated_minutes).sum::<i32>(), 120);
 
         // A schedule the user changed is left as it is.
         let db = Db::open_in_memory().unwrap();
@@ -1027,7 +1175,7 @@ mod tests {
         assert_eq!(db.read(prefs::blocks).unwrap().iter().map(|b| b.id.as_str()).collect::<Vec<_>>(), vec!["r0", "r1", "r2"]);
         let list = db.read(|c| tasks::for_date(c, day)).unwrap();
         assert!(list.iter().all(|t| t.category != TaskCategory::Review), "{:?}", list.iter().map(|t| &t.title).collect::<Vec<_>>());
-        assert_eq!(list.iter().map(|t| t.estimated_minutes).sum::<i32>(), 150);
+        assert_eq!(list.iter().map(|t| t.estimated_minutes).sum::<i32>(), 120);
     }
 
     #[test]
@@ -1066,23 +1214,62 @@ mod tests {
     }
 
     #[test]
-    fn extra_time_on_a_finished_card_shortens_the_next_card_of_that_track() {
+    fn a_day_that_grows_after_the_night_is_done_keeps_its_full_length() {
+        // Owner report 2026-12-08: night finished on a Low day, then Normal showed 1 h 30 min, not 2 h 30 min.
         let db = Db::open_in_memory().unwrap();
+        crate::services::planner::use_classic_blocks(&db);
         let day = parse_date("2026-12-08").unwrap();
         db.tx(|tx| ensure_today(tx, day).map(|_| ())).unwrap();
+        db.tx(|tx| plan_steps::import(tx, "track,title,minutes\njava,Baseline,60\njava,Interfaces,90\ndsa,Basics,60\ndsa,Sorting,60\n", day).map(|_| ())).unwrap();
+        db.tx(|tx| crate::services::day_level::set(tx, day, "low", day)).unwrap();
+        let night: Vec<Task> = db.read(|c| tasks::for_date(c, day)).unwrap().into_iter().filter(|t| t.status == TaskStatus::Todo).collect();
+        assert!(night.iter().all(|t| t.slot == Slot::Night) && night.len() == 2);
+        // Java finished under its Low size, DSA well over it.
+        for t in &night {
+            let minutes = if t.category == TaskCategory::Dsa { 57 } else { 24 };
+            let input = CompleteTaskInput { task_id: t.id.clone(), evidence: "Did the step".into(), manual_minutes: minutes, topic_outcome: Some(TopicOutcome::MoveOn), dsa_position: None, start_next: None };
+            db.tx(|tx| tasks::complete(tx, "dev", &input, day, chrono::Utc::now()).map(|_| ())).unwrap();
+        }
+        db.tx(|tx| crate::services::day_level::set(tx, day, "normal", day)).unwrap();
+
         let list = db.read(|c| tasks::for_date(c, day)).unwrap();
-        let work = list.iter().find(|t| t.slot == Slot::Workday).unwrap().clone();
-        let night_dsa = list.iter().find(|t| t.slot == Slot::Night && t.category == work.category).unwrap().clone();
-        // 50 minutes on the 30-minute workday card.
-        let input = CompleteTaskInput { task_id: work.id.clone(), evidence: "Solved three".into(), manual_minutes: work.estimated_minutes + 20, topic_outcome: None, dsa_position: None, start_next: None };
+        let shown = |l: &[Task]| l.iter().filter(|t| t.status != TaskStatus::Skipped).map(|t| t.estimated_minutes).sum::<i32>();
+        let capacity = db.read(|c| prefs::capacity_for(c, StudyMode::Full)).unwrap();
+        let dump = list.iter().map(|t| (&t.slot, &t.status, t.estimated_minutes, t.title.as_str())).collect::<Vec<_>>();
+        assert_eq!(shown(&list), capacity, "the planned day is the full day: {dump:?}");
+        let java_next = db.read(|c| plan_steps::current(c, "java")).unwrap().unwrap().0;
+        let cont = list.iter().find(|t| t.status == TaskStatus::Todo && t.slot == Slot::Night).expect("the night carries on");
+        assert_eq!(cont.plan_step_id.as_deref(), Some(java_next.id.as_str()), "{dump:?}");
+
+        // Back to Low: the carry-on card goes; finished work stays as it was.
+        db.tx(|tx| crate::services::day_level::set(tx, day, "low", day)).unwrap();
+        let low = db.read(|c| tasks::for_date(c, day)).unwrap();
+        assert!(!low.iter().any(|t| t.id == cont.id), "{:?}", low.iter().map(|t| (&t.slot, &t.status, t.estimated_minutes)).collect::<Vec<_>>());
+    }
+
+    #[test]
+    fn extra_time_counts_toward_the_next_step_and_keeps_every_card_full() {
+        // Owner request 2026-12-09: extra minutes move the plan forward; the next card keeps its full length.
+        let db = Db::open_in_memory().unwrap();
+        let day = parse_date("2026-12-09").unwrap(); // a DSA night
+        db.tx(|tx| ensure_today(tx, day).map(|_| ())).unwrap();
+        db.tx(|tx| plan_steps::import(tx, "track,title,minutes\ndsa,Basics,60\ndsa,Sorting,60\ndsa,Arrays,60\njava,Baseline,60\n", day).map(|_| ())).unwrap();
+        let list = db.read(|c| tasks::for_date(c, day)).unwrap();
+        let work = list.iter().find(|t| t.category == TaskCategory::Dsa).unwrap().clone();
+        let others: Vec<Task> = list.iter().filter(|t| t.id != work.id).cloned().collect();
+        let first_step = work.plan_step_id.clone().unwrap();
+        // The DSA card finishes step 1 with 20 minutes past its plan.
+        let input = CompleteTaskInput { task_id: work.id.clone(), evidence: "Solved three".into(), manual_minutes: work.estimated_minutes + 20, topic_outcome: Some(TopicOutcome::MoveOn), dsa_position: None, start_next: None };
         db.tx(|tx| tasks::complete(tx, "dev", &input, day, chrono::Utc::now()).map(|_| ())).unwrap();
         db.tx(|tx| replan(tx, day)).unwrap();
-        let after = db.read(|c| tasks::for_date(c, day)).unwrap();
-        let n = after.iter().find(|t| t.id == night_dsa.id).unwrap();
-        assert_eq!(n.estimated_minutes, night_dsa.estimated_minutes - 20, "the 20 extra minutes came off the night DSA card");
-        let other = after.iter().find(|t| t.slot == Slot::Night && t.category != work.category).unwrap();
-        let before_other = list.iter().find(|t| t.id == other.id).unwrap();
-        assert_eq!(other.estimated_minutes, before_other.estimated_minutes, "other tracks keep their time");
+        for o in &others {
+            assert_eq!(db.read(|c| tasks::get(c, &o.id)).unwrap().estimated_minutes, o.estimated_minutes, "every other card keeps its full time");
+        }
+        let next_step = db.read(|c| plan_steps::current(c, "dsa")).unwrap().unwrap().0;
+        assert_ne!(next_step.id, first_step);
+        let spent = db.read(crate::services::progress::progress_by_step).unwrap();
+        assert_eq!(spent.get(&next_step.id).copied(), Some(20), "the extra 20 minutes count toward step 2");
+        assert_eq!(spent.get(&first_step).copied(), Some(work.estimated_minutes), "step 1 keeps the planned part");
     }
 
     #[test]

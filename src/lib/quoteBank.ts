@@ -26,7 +26,7 @@ export const QUOTE_BANK: string[] = [
   "Progress loves a person who returns.",
   "Each session is a brick. You're building a house.",
   "Your streak is a story of choosing yourself.",
-  "Low day or high day, you still showed up.",
+  "Light day or bonus day, you still showed up.",
   "Coming back is the most powerful move in learning.",
   "The best session is the one you actually start.",
   "Light effort, done daily, becomes heavy skill.",

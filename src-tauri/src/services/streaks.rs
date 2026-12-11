@@ -1,7 +1,7 @@
 //! Streaks and streak badges (owner request 2026-12-05). Built to motivate without punishing:
 //! a day counts when the *minimum* target is met (so Minimum and Reduced days keep the streak),
 //! one missed day per calendar week is forgiven, today never breaks a streak before it ends,
-//! and badges once earned are kept forever.
+//! a rest day (sick or worn out) neither breaks nor grows it, and badges once earned are kept forever.
 
 use std::collections::HashMap;
 
@@ -24,7 +24,13 @@ pub struct Streak {
 }
 
 /// `met[i]` is whether day `from + i` met the minimum; the last entry is today.
+#[cfg(test)]
 pub fn compute(from: NaiveDate, met: &[bool]) -> Streak {
+    compute_with_rest(from, met, &[])
+}
+
+/// As `compute`; `rest[i]` marks a rest day, which holds the streak without growing it.
+pub fn compute_with_rest(from: NaiveDate, met: &[bool], rest: &[bool]) -> Streak {
     let mut run = 0;
     let mut best = 0;
     let mut grace_week: Option<(i32, u32)> = None;
@@ -34,8 +40,8 @@ pub fn compute(from: NaiveDate, met: &[bool]) -> Streak {
         let week = (day.iso_week().year(), day.iso_week().week());
         if *ok {
             run += 1;
-        } else if i == last {
-            // Today is not over: it can't break the streak yet.
+        } else if rest.get(i).copied().unwrap_or(false) || i == last {
+            // A rest day holds the streak; today is not over, so it can't break it yet.
         } else if run > 0 && grace_week != Some(week) {
             grace_week = Some(week); // forgiven, the streak holds but does not grow
         } else {
@@ -55,7 +61,8 @@ pub fn info(tx: &Transaction, today: NaiveDate) -> AppResult<StreakInfo> {
     let met: Vec<bool> = (0..=HISTORY_DAYS)
         .map(|i| minutes.get(&date_str(add_days(from, i))).copied().unwrap_or(0) >= minimum)
         .collect();
-    let s = compute(from, &met);
+    let rest = crate::services::day_level::rest_flags(tx, from, HISTORY_DAYS + 1)?;
+    let s = compute_with_rest(from, &met, &rest);
     for &b in BADGES.iter().filter(|b| s.best >= **b) {
         achievements::award(
             tx,
@@ -117,5 +124,15 @@ mod tests {
     fn a_miss_with_no_streak_is_not_grace() {
         assert_eq!(run(".x").current, 1);
         assert_eq!(run("..").current, 0);
+    }
+
+    #[test]
+    fn rest_days_hold_the_streak_without_using_grace() {
+        // x = met, r = rest day, . = missed. Three sick days, then a missed day still has its weekly grace.
+        let pattern = "xxrrr.xx";
+        let met: Vec<bool> = pattern.chars().map(|c| c == 'x').collect();
+        let rest: Vec<bool> = pattern.chars().map(|c| c == 'r').collect();
+        let s = compute_with_rest(parse_date("2026-11-30").unwrap(), &met, &rest);
+        assert_eq!(s.current, 4, "rest days neither break nor grow the streak");
     }
 }

@@ -176,6 +176,35 @@ pub fn minutes_by_date(conn: &Connection, from: NaiveDate, to: NaiveDate) -> App
     Ok(out)
 }
 
+/// Like `minutes_by_date`, without time on the daily job-applications task: study pace only.
+pub fn study_minutes_by_date(conn: &Connection, from: NaiveDate, to: NaiveDate) -> AppResult<HashMap<String, i32>> {
+    let mut out = minutes_by_date(conn, from, to)?;
+    let title = crate::services::planner::JOB_APPLICATIONS_TITLE;
+    let mut st = conn.prepare(
+        "SELECT s.session_date, SUM(s.accumulated_seconds) FROM study_sessions s JOIN tasks t ON t.id = s.task_id
+         WHERE s.deleted_at IS NULL AND s.state IN ('completed','stopped') AND s.session_date BETWEEN ?1 AND ?2
+           AND t.category = 'other' AND t.title = ?3
+         GROUP BY s.session_date",
+    )?;
+    for row in st.query_map(params![date_str(from), date_str(to), title], |r| Ok((r.get::<_, String>(0)?, r.get::<_, i64>(1)?)))? {
+        let (d, secs) = row?;
+        *out.entry(d).or_default() -= ((secs + 30) / 60) as i32;
+    }
+    let mut st = conn.prepare(
+        "SELECT plan_date, SUM(manual_minutes) FROM tasks
+         WHERE deleted_at IS NULL AND status = 'done' AND plan_date BETWEEN ?1 AND ?2 AND category = 'other' AND title = ?3
+         GROUP BY plan_date",
+    )?;
+    for row in st.query_map(params![date_str(from), date_str(to), title], |r| Ok((r.get::<_, String>(0)?, r.get::<_, i32>(1)?)))? {
+        let (d, m) = row?;
+        *out.entry(d).or_default() -= m;
+    }
+    for v in out.values_mut() {
+        *v = (*v).max(0);
+    }
+    Ok(out)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

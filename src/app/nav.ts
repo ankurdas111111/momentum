@@ -7,7 +7,7 @@ export type Route = "today" | "plan" | "progress" | "roadmap" | "dsa" | "learnin
 /** Plan-first order (audit 2026-12-07): your own plan's screens, then Momentum's built-in topics. */
 export const NAV: { route: Route; label: string; icon: IconName; builtIn?: boolean }[] = [
   { route: "today", label: "Today", icon: "today" },
-  { route: "plan", label: "My plan", icon: "check" },
+  { route: "plan", label: "My plan", icon: "list" },
   { route: "progress", label: "Progress", icon: "target" },
   { route: "dsa", label: "DSA", icon: "dsa" },
   { route: "analytics", label: "Analytics", icon: "analytics" },

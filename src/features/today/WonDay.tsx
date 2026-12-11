@@ -10,10 +10,11 @@ import { minutes } from "../../lib/format";
 import { useAction, useQuery } from "../../lib/store";
 import type { TodayView } from "../../lib/types";
 import { lastStepMomentAt } from "../progress/StepMoment";
+import { LEVEL_DONE } from "./DayLevelSwitch";
 
 export type WinTier = "low" | "normal" | "high";
 
-/** Low and Minimum days are small wins, High days big ones (owner request 2026-12-08). */
+/** Light and Minimum days are small wins, Steady the full win, Bonus the extra (owner requests 2026-12-08/11). */
 export function winTier(view: TodayView): WinTier {
   if (view.highDay) return "high";
   return view.mode === "full" ? "normal" : "low";
@@ -21,28 +22,28 @@ export function winTier(view: TodayView): WinTier {
 
 const TIERS: Record<WinTier, { eyebrow: string; title: string; body: (done: string) => string; sub: string; cta: string; cheers: string[] }> = {
   low: {
-    eyebrow: "Low day · won",
-    title: "Low day. Still a win.",
-    body: (d) => `${d} on a day with little time. Showing up when it's hard is the habit that gets you the offer.`,
-    sub: "on a day with little time. Showing up when it's hard is the habit that gets you the offer.",
+    eyebrow: "Light day · won",
+    title: "Light day. Still a win.",
+    body: (d) => `${d} on a tired day. Showing up when it's hard is the habit that gets you the offer.`,
+    sub: "on a tired day. Showing up when it's hard is the habit that gets you the offer.",
     cta: "Proud of it",
     cheers: ["Tough day. You still showed up!", "Small day, real win.", "Consistency beats intensity!"],
   },
   normal: {
-    eyebrow: "Day won",
+    eyebrow: "Steady day · won",
     title: "You've won today.",
-    body: (d) => `Every block done: ${d} of focused work. One day closer to the switch.`,
-    sub: "of focused work. Every block done, one day closer to the switch.",
-    cta: "Keep it up",
+    body: (d) => `${d} of focused work. That's the whole job for today; rest is part of the plan.`,
+    sub: "of focused work. That's the whole job for today; rest is part of the plan.",
+    cta: "Done for today",
     cheers: ["Plan done. That's a win!", "Another day in the bank!", "One day closer to the offer!"],
   },
   high: {
-    eyebrow: "High day · won big",
-    title: "Big day. You crushed it.",
-    body: (d) => `${d} of deep work: the full plan and more. This is the pace that finishes the plan early.`,
-    sub: "of deep work: the full plan and more. This is the pace that finishes the plan early.",
-    cta: "Let's go!",
-    cheers: ["Unstoppable today!", "Beyond the plan. Legend!", "Interview-ready energy!"],
+    eyebrow: "Bonus round · won",
+    title: "Bonus done. Nicely played.",
+    body: (d) => `${d} today, past your plan. The extra moves your finish date closer. Sleep well.`,
+    sub: "today, past your plan. The extra moves your finish date closer. Sleep well.",
+    cta: "Great day",
+    cheers: ["Bonus round, banked!", "Beyond the plan today!", "Extra time, earlier finish!"],
   },
 };
 
@@ -207,15 +208,19 @@ export function WonDay({ view, next, overtime }: { view: TodayView; next?: strin
           <Chips overtime={overtime} streak={view.streak.current} />
           {next && <div className="xs muted won-next">Next on your plan: {next}</div>}
         </div>
-        <Button
-          size="sm"
-          variant={tier === "high" ? "default" : "ghost"}
-          icon="plus"
-          disabled={busy}
-          onClick={() => run(() => api.addBonusSession(view.date), "Added 30 minutes. Enjoy the extra.")}
-        >
-          Add 30 min
-        </Button>
+        {tier === "normal" ? (
+          // Offered, never owed (owner feedback 2026-12-11): one hour on the track not studied tonight.
+          <div className="won-bonus">
+            <Button size="sm" icon="plus" disabled={busy} onClick={() => run(() => api.setDayLevel(view.date, "high"), LEVEL_DONE.high)}>
+              Bonus round · 1 h
+            </Button>
+            <span className="xs muted">Only if you still have energy.</span>
+          </div>
+        ) : (
+          <Button size="sm" variant="ghost" icon="plus" disabled={busy} onClick={() => run(() => api.addBonusSession(view.date), "Added 30 minutes. Enjoy the extra.")}>
+            Add 30 min
+          </Button>
+        )}
       </div>
       {victory && <Victory view={view} tier={tier} overtime={overtime} onClose={close} />}
     </>

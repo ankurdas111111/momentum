@@ -243,7 +243,20 @@ export function MoreMenu({
   label?: string;
 }) {
   const [open, setOpen] = useState(false);
+  const [up, setUp] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  // Open upward when the menu would run under the docked focus bar or the window edge (audit 2026-12-09).
+  useLayoutEffect(() => {
+    if (!open) {
+      setUp(false);
+      return;
+    }
+    const m = menuRef.current?.getBoundingClientRect();
+    const bar = document.querySelector(".focusbar")?.getBoundingClientRect();
+    const floor = bar && !ref.current?.closest(".focusbar") ? bar.top : window.innerHeight;
+    if (m && m.bottom > floor - 8) setUp(true);
+  }, [open]);
   useEffect(() => {
     if (!open) return;
     const trigger = () => ref.current?.querySelector<HTMLButtonElement>('button[aria-haspopup="menu"]');
@@ -289,7 +302,7 @@ export function MoreMenu({
         onClick={() => setOpen((o) => !o)}
       />
       {open && (
-        <div className="menu" role="menu" style={{ right: 0, top: 30 }}>
+        <div ref={menuRef} className="menu" role="menu" style={up ? { right: 0, bottom: 34 } : { right: 0, top: 30 }}>
           {items.map((it) => (
             <div key={it.label}>
               {it.separatorBefore && <hr />}

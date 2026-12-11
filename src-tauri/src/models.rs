@@ -321,6 +321,14 @@ pub struct TodayView {
     pub returning_after_break: bool,
     /// A Normal day with one extra plan task added (the "High" choice).
     pub high_day: bool,
+    /// A rest day (sick or worn out, or the weekly day off): no tasks, the streak holds.
+    pub rest_day: bool,
+    /// The rest day is the weekly day off (not chosen today).
+    pub day_off: bool,
+    /// "menu" or "schedule" (see Preferences::plan_style).
+    pub plan_style: String,
+    /// Menu mode: one card per study lane with its current plan step, to pick from when sitting down.
+    pub menu: Vec<MenuCard>,
     /// Open plan-step tasks: how much of the step is already done (earlier days included).
     pub step_progress: Vec<StepProgress>,
 }
@@ -333,8 +341,38 @@ pub struct StepProgress {
     /// The step's estimate from the plan, if it has one.
     pub step_minutes: Option<i32>,
     /// Finished focus time plus minutes entered on completed tasks; a running session is not included.
+    /// Includes `credit_minutes`.
     pub logged_minutes: i32,
+    /// Extra minutes from the card that finished the previous step, counted toward this one.
+    pub credit_minutes: i32,
     pub next_title: Option<String>,
+    /// Earlier finished sessions (tasks) on this step, and the evidence written on the latest one, so the
+    /// Claude prompt can carry on where the last session stopped (owner feedback 2026-12-11).
+    pub earlier_sessions: i32,
+    pub last_evidence: Option<String>,
+    pub last_on: Option<String>,
+}
+
+/// One card on Today's study menu: a lane's current plan step.
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct MenuCard {
+    /// The plan track the current step belongs to (java, lld, spring, dsa, backend, interview).
+    pub track: String,
+    pub label: String,
+    pub category: TaskCategory,
+    pub step_id: String,
+    pub step_title: String,
+    pub notes: String,
+    /// Minutes studied on this lane in the last 7 days.
+    pub minutes_7d: i32,
+    /// Days since this lane was last studied; None when never.
+    pub days_since: Option<i32>,
+    /// The least-studied lane this week: a one-tap default for tired evenings.
+    pub suggested: bool,
+    /// Today's unfinished card for this step, if one was started earlier (Continue instead of Start).
+    pub open_task_id: Option<String>,
 }
 
 // ---------- roadmap & learning items ----------
@@ -694,6 +732,17 @@ pub struct Preferences {
     pub text_bump: i32,
     /// "system", "rounded" or "serif".
     pub font: String,
+    /// When the study day ends, "HH:MM" between 00:00 and 06:00 (default 05:00).
+    #[serde(default = "default_day_end")]
+    pub day_end: String,
+    /// Weekly day off: "mon" … "sun", or "" for none (owner request 2026-12-11: default Sunday). It opens as a
+    /// rest day: no tasks, and the streak holds.
+    #[serde(default = "default_off_day")]
+    pub off_day: String,
+    /// How Today hands out study work: "menu" (pick a track card when you sit down; the day has a time goal) or
+    /// "schedule" (fixed cards per block). Decision 0001, 2026-12-12: menu by default.
+    #[serde(default = "default_plan_style")]
+    pub plan_style: String,
     pub sync: SyncConfig,
 }
 
@@ -852,6 +901,32 @@ pub struct WeekNotes {
     pub next_focus: String,
 }
 
+/// One interview area with its latest self-rating (1 not yet … 5 interview-ready).
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct ReadinessArea {
+    pub key: String,
+    pub label: String,
+    /// What "ready" means for this area in an interview.
+    pub prompt: String,
+    pub score: Option<i32>,
+    /// The rating before the latest one, for the trend.
+    pub previous: Option<i32>,
+    pub rated_on: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct ReadinessView {
+    pub areas: Vec<ReadinessArea>,
+    /// Key of the lowest-rated area below 5, if any area is rated.
+    pub weakest: Option<String>,
+    /// The day before the weekly day off, with no rating in the last 6 days: Today offers the weekly check-in.
+    pub checkin_due: bool,
+}
+
 // ---------- sync ----------
 
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
@@ -966,4 +1041,16 @@ pub struct ProgressView {
     pub quests: Vec<Quest>,
     /// Minutes studied today past the sessions' planned length (they earn double XP).
     pub overtime_today: i32,
+}
+
+fn default_day_end() -> String {
+    "05:00".to_string()
+}
+
+fn default_off_day() -> String {
+    "sun".to_string()
+}
+
+fn default_plan_style() -> String {
+    "menu".to_string()
 }

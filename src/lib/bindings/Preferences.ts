@@ -18,4 +18,18 @@ textBump: number,
 /**
  * "system", "rounded" or "serif".
  */
-font: string, sync: SyncConfig, };
+font: string, 
+/**
+ * When the study day ends, "HH:MM" between 00:00 and 06:00 (default 05:00).
+ */
+dayEnd: string, 
+/**
+ * Weekly day off: "mon" … "sun", or "" for none (owner request 2026-12-11: default Sunday). It opens as a
+ * rest day: no tasks, and the streak holds.
+ */
+offDay: string, 
+/**
+ * How Today hands out study work: "menu" (pick a track card when you sit down; the day has a time goal) or
+ * "schedule" (fixed cards per block). Decision 0001, 2026-12-12: menu by default.
+ */
+planStyle: string, sync: SyncConfig, };

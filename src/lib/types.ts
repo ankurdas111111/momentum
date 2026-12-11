@@ -58,7 +58,7 @@ export type { Quest } from "./bindings/Quest";
 export type { LevelInfo } from "./bindings/LevelInfo";
 
 /** Minimum, Low (reduced), Normal (full) or High (Normal plus one extra plan task). */
-export type DayLevel = "minimum" | "low" | "normal" | "high";
+export type DayLevel = "rest" | "minimum" | "low" | "normal" | "high";
 export type { StepStatus } from "./bindings/StepStatus";
 export type { StudySetupInput } from "./bindings/StudySetupInput";
 export type { StudySetupView } from "./bindings/StudySetupView";
@@ -75,5 +75,8 @@ export type { TaskPatch } from "./bindings/TaskPatch";
 export type { TaskStatus } from "./bindings/TaskStatus";
 export type { Theme } from "./bindings/Theme";
 export type { TodayView } from "./bindings/TodayView";
+export type { MenuCard } from "./bindings/MenuCard";
+export type { ReadinessArea } from "./bindings/ReadinessArea";
+export type { ReadinessView } from "./bindings/ReadinessView";
 export type { WeekNotes } from "./bindings/WeekNotes";
 export type { WeekReview } from "./bindings/WeekReview";

@@ -12,6 +12,7 @@ import { GroupedItems } from "./GroupedItems";
 import { ItemDrawer } from "./ItemDrawer";
 import { useOpenItem } from "./useOpenItem";
 import "./learning.css";
+import { ReferenceNote } from "../../components/ReferenceNote";
 
 const STAGES = ["Not started", "Learning", "Implemented with assistance", "Implemented independently", "Tested", "Can explain in an interview"];
 
@@ -75,6 +76,7 @@ export default function SpringPage() {
           Add topic
         </Button>
       </header>
+      <ReferenceNote />
 
       <p className="small muted stage-chain">
         {STAGES.map((s, i) => (

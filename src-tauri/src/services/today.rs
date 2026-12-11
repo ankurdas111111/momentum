@@ -1,5 +1,5 @@
 use chrono::{DateTime, Datelike, Local, Timelike, Utc};
-use rusqlite::{Connection, Transaction};
+use rusqlite::{Connection, OptionalExtension, Transaction};
 
 use crate::error::AppResult;
 use crate::models::*;
@@ -11,7 +11,8 @@ pub fn current_slot(conn: &Connection, now: DateTime<Local>) -> AppResult<Slot> 
     let r = prefs::reminders(conn)?;
     let night = parse_hhmm(&r.night_start).unwrap_or(21 * 60);
     let minute = now.hour() * 60 + now.minute();
-    Ok(if minute + 90 >= night || minute < 4 * 60 { Slot::Night } else { Slot::Workday })
+    // Past midnight but before the day ends, the night is still going.
+    Ok(if minute + 90 >= night || (minute as i64) < crate::util::day_end_minutes() { Slot::Night } else { Slot::Workday })
 }
 
 /// The task to do next: the one being timed, else the first open task of the current slot
@@ -62,7 +63,7 @@ pub fn days(
 }
 
 pub fn view(tx: &Transaction, device_id: &str, now: DateTime<Local>) -> AppResult<TodayView> {
-    let today = now.date_naive();
+    let today = crate::util::study_date(now);
     let plan = planner::ensure_today(tx, today)?;
     let list = tasks::for_date(tx, today)?;
     let active = sessions::active_view(tx, device_id, now.with_timezone(&Utc))?;
@@ -100,6 +101,10 @@ pub fn view(tx: &Transaction, device_id: &str, now: DateTime<Local>) -> AppResul
         current_slot: slot,
         returning_after_break: returning,
         high_day: crate::services::day_level::is_high(tx, today)?,
+        rest_day: crate::services::day_level::is_rest(tx, today)?,
+        day_off: crate::services::day_level::is_day_off(tx, today)?,
+        plan_style: prefs::plan_style(tx)?,
+        menu: if prefs::is_menu(tx)? { crate::services::menu::cards(tx, today)? } else { Vec::new() },
         step_progress,
     })
 }
@@ -110,17 +115,39 @@ fn step_progress(conn: &Connection, list: &[Task]) -> AppResult<Vec<StepProgress
     if open.is_empty() {
         return Ok(Vec::new());
     }
-    let spent = progress::spent_by_step(conn)?;
+    let spent = progress::progress_by_step(conn)?;
+    let mut credit: std::collections::HashMap<String, i32> = std::collections::HashMap::new();
+    for (_, to, m) in progress::forward_credit(conn)? {
+        *credit.entry(to).or_default() += m;
+    }
     let mut out = Vec::new();
     for t in open {
         let Some(step) = plan_steps::get(conn, t.plan_step_id.as_deref().unwrap_or_default())? else { continue };
         let track = plan_steps::steps(conn, Some(&step.track))?;
         let next_title = track.iter().skip_while(|s| s.id != step.id).nth(1).map(|s| s.title.clone());
+        let earlier_sessions: i32 = conn.query_row(
+            "SELECT COUNT(*) FROM tasks WHERE plan_step_id = ?1 AND status = 'done' AND deleted_at IS NULL AND id != ?2",
+            rusqlite::params![step.id, t.id],
+            |r| r.get(0),
+        )?;
+        let last: Option<(String, String)> = conn
+            .query_row(
+                "SELECT evidence, plan_date FROM tasks
+                 WHERE plan_step_id = ?1 AND status = 'done' AND deleted_at IS NULL AND id != ?2 AND TRIM(evidence) != ''
+                 ORDER BY COALESCE(completed_at, plan_date) DESC LIMIT 1",
+                rusqlite::params![step.id, t.id],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
+            .optional()?;
         out.push(StepProgress {
             task_id: t.id.clone(),
             step_minutes: step.minutes,
             logged_minutes: spent.get(&step.id).copied().unwrap_or(0),
+            credit_minutes: credit.get(&step.id).copied().unwrap_or(0),
             next_title,
+            earlier_sessions,
+            last_evidence: last.as_ref().map(|l| l.0.clone()),
+            last_on: last.map(|l| l.1),
         });
     }
     Ok(out)
@@ -141,7 +168,7 @@ mod tests {
         let db = Db::open_in_memory().unwrap();
         let evening = Local.with_ymd_and_hms(2026, 12, 7, 21, 15, 0).unwrap();
         let v = db.tx(|tx| view(tx, "dev", evening)).unwrap();
-        assert_eq!(v.capacity_minutes, 150);
+        assert_eq!(v.capacity_minutes, 120);
         assert_eq!(v.current_slot, Slot::Night);
         let next = v.tasks.iter().find(|t| Some(&t.id) == v.next_task_id.as_ref()).unwrap();
         assert_eq!(next.slot, Slot::Night);

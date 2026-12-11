@@ -178,3 +178,24 @@
 .plan-section-meter .progress > span {
   background: var(--cat, var(--accent));
 }
+
+/* Mark done / Undo on every step (owner request 2026-12-10): always shown on the current step, on hover or
+   keyboard focus for the others, so the list stays calm. */
+.path-actions {
+  flex: none;
+  align-self: center;
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+.path-step:hover .path-actions,
+.path-step:focus-within .path-actions,
+.path-step.is-now .path-actions {
+  opacity: 1;
+}
+@media (hover: none) {
+  .path-actions { opacity: 1; }
+}
+.is-todo .path-node:hover .path-dot,
+.is-now .path-node:hover .path-dot {
+  border-color: var(--cat);
+}

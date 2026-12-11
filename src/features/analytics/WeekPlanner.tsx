@@ -7,11 +7,11 @@ import { longDate } from "../../lib/format";
 import { useAction } from "../../lib/store";
 import type { DayStat, StudyMode } from "../../lib/types";
 
-// Same names and order as the sidebar's day switch (Low / Normal / High). High adds an extra task on
-// the day itself, so it is chosen from the sidebar on that day, not planned ahead.
+// Same names and order as the sidebar's day switch (Light / Steady). A Bonus round is only offered once the
+// day is won, so it is never planned ahead.
 const SIZES: { value: StudyMode; label: string }[] = [
-  { value: "reduced", label: "Low" },
-  { value: "full", label: "Normal" },
+  { value: "reduced", label: "Light" },
+  { value: "full", label: "Steady" },
 ];
 const sizeOf = (m: StudyMode | null | undefined): StudyMode => (m === "full" || !m ? "full" : "reduced");
 
@@ -26,7 +26,7 @@ export function WeekPlanner({ days }: { days: DayStat[] }) {
     const ok = await run(async () => {
       await api.setDayMode(date, mode);
       return true;
-    }, `${mode === "full" ? "Normal" : "Low"} day planned.`);
+    }, `${mode === "full" ? "Steady" : "Light"} day planned.`);
     if (!ok) {
       setPending((p) => {
         const { [date]: _dropped, ...rest } = p;

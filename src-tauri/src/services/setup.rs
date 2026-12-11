@@ -71,7 +71,7 @@ fn capstone_rows(conn: &Connection) -> AppResult<Vec<CapRow>> {
 fn night_blocks(conn: &Connection) -> AppResult<(Option<ScheduleBlock>, Option<ScheduleBlock>)> {
     let blocks = prefs::blocks(conn)?;
     let night = |cat: &str| blocks.iter().find(|b| b.slot == Slot::Night && b.category == cat).cloned();
-    Ok((night("capstone"), night("focus").or_else(|| night("java"))))
+    Ok((night("capstone"), night("focus").or_else(|| night("alternate")).or_else(|| night("java"))))
 }
 
 pub fn view(conn: &Connection, today: NaiveDate) -> AppResult<StudySetupView> {
@@ -260,6 +260,7 @@ mod tests {
     #[test]
     fn custom_capstone_replaces_untouched_features_and_gets_night_time() {
         let db = Db::open_in_memory().unwrap();
+        crate::services::planner::use_classic_blocks(&db);
         let day = parse_date("2026-12-07").unwrap();
         db.tx(|tx| planner::ensure_today(tx, day).map(|_| ())).unwrap();
         let mut i = input(&db, day);
@@ -270,9 +271,9 @@ mod tests {
         let v = db.tx(|tx| apply(tx, &i, day)).unwrap();
         assert_eq!(v.capstone_features, vec!["Create short link", "Redirect with analytics"]);
         assert_eq!(v.capstone_night_minutes, 30);
-        assert_eq!(v.night_focus_minutes, 45, "taken from the 75-minute night block");
+        assert_eq!(v.night_focus_minutes, 15, "taken from the 45-minute night block");
         let list = db.read(|c| tasks::for_date(c, day)).unwrap();
-        assert_eq!(list.iter().map(|t| t.estimated_minutes).sum::<i32>(), 150, "day total unchanged");
+        assert_eq!(list.iter().map(|t| t.estimated_minutes).sum::<i32>(), 120, "day total unchanged");
         assert!(list.iter().any(|t| t.title.starts_with("Capstone: Create short link")), "{:?}", list.iter().map(|t| &t.title).collect::<Vec<_>>());
 
         // Back to the suggested project: seeded features return, untouched custom ones go.
@@ -280,12 +281,13 @@ mod tests {
         i.capstone_night_minutes = 0;
         let v = db.tx(|tx| apply(tx, &i, day)).unwrap();
         assert_eq!(v.capstone_features.len(), 12);
-        assert_eq!(v.night_focus_minutes, 75);
+        assert_eq!(v.night_focus_minutes, 45);
     }
 
     #[test]
     fn known_topics_skip_ahead_and_custom_capstone_needs_a_name() {
         let db = Db::open_in_memory().unwrap();
+        crate::services::planner::use_classic_blocks(&db);
         let day = parse_date("2026-12-07").unwrap();
         let v = db.read(|c| view(c, day)).unwrap();
         let mut i = input(&db, day);

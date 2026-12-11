@@ -26,6 +26,19 @@ export function dayString(d: Date): string {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }
 
+/** Minutes after midnight when the study day ends (the "Day ends at" setting, default 05:00). */
+let dayEndMinutes = 5 * 60;
+
+export function setDayEnd(hhmm: string | null | undefined) {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(hhmm ?? "");
+  if (m) dayEndMinutes = Math.min(6 * 60, Number(m[1]) * 60 + Number(m[2]));
+}
+
+/** Today's study day: before the day-end time, a late night still counts as the day before. Matches the app's own rule. */
+export function studyToday(now: Date = new Date()): string {
+  return dayString(new Date(now.getTime() - dayEndMinutes * 60_000));
+}
+
 export function addDays(d: string, n: number): string {
   const x = parseDay(d);
   x.setDate(x.getDate() + n);
@@ -53,7 +66,7 @@ export function relativeDay(d: string, today: string): string {
   return diff > 0 ? `in ${diff} days` : `${-diff} days ago`;
 }
 
-export const MODE_LABEL: Record<StudyMode, string> = { full: "Normal", reduced: "Low", minimum: "Minimum" };
+export const MODE_LABEL: Record<StudyMode, string> = { full: "Steady", reduced: "Light", minimum: "Minimum" };
 
 export const CATEGORY_LABEL: Record<TaskCategory, string> = {
   java: "Java",

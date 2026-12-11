@@ -10,6 +10,7 @@ import { LldTab } from "./LldTab";
 import { SyntaxTab } from "./SyntaxTab";
 import { useOpenItem } from "./useOpenItem";
 import "./learning.css";
+import { ReferenceNote } from "../../components/ReferenceNote";
 
 type Tab = "java" | "lld" | "syntax";
 
@@ -57,6 +58,7 @@ export default function LearningPage() {
           <Segmented label="Section" value={tab} options={TABS} onChange={setTab} />
         </div>
       </header>
+      <ReferenceNote />
 
       {tab === "java" && <JavaTab onOpen={open} />}
       {tab === "lld" && <LldTab onOpen={open} />}
